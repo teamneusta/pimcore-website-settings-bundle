@@ -1,0 +1,49 @@
+name: Quality Assurance
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+  schedule:
+    - cron: "10 4 * * 2" # Every Tuesday at 4:10 AM UTC
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    name: Quality Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Git Checkout
+        uses: actions/checkout@v6
+
+      - name: PHP Setup
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          tools: cs2pr
+
+      - name: Validate composer.json
+        run: composer validate --ansi --strict
+
+      - name: Install dependencies
+        uses: ramsey/composer-install@v4
+
+      - name: Normalize composer.json
+        run: composer normalize --dry-run --no-check-lock
+
+      - name: Check PHP code style
+        # cs2pr turns the checkstyle report into annotations; "shell: bash" adds pipefail, so violations fail the step
+        shell: bash
+        run: composer cs:check:ci | cs2pr
+
+      - name: Check PHPStan
+        run: composer phpstan:ci

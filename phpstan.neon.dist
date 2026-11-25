@@ -1,0 +1,21 @@
+includes:
+	- phar://phpstan.phar/conf/bleedingEdge.neon
+
+parameters:
+
+	level: max
+
+	paths:
+		- config
+		- src
+		- tests
+
+	excludePaths:
+		- tests/app/config/reference.php (?)
+		- tests/app/var (?)
+
+	bootstrapFiles:
+		- vendor/pimcore/pimcore/stubs/dynamic-constants.php
+
+	reportIgnoresWithoutComments: true
+	checkMissingOverrideMethodAttribute: true

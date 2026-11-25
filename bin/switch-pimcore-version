@@ -1,0 +1,67 @@
+#!/bin/sh
+
+set -e
+
+# extra constraints for the update, e.g. to avoid that the latest dependencies pull in an older Pimcore release
+CONSTRAINTS=""
+
+case "$1" in
+    11)
+        PIMCORE_VERSION="^11.5"
+        PHP_VERSION="8.3"
+        ;;
+    12)
+        PIMCORE_VERSION="^12.3"
+        PHP_VERSION="8.4"
+        # Pimcore 12.3+ conflicts with doctrine/dbal 4.3+
+        CONSTRAINTS="--with=doctrine/dbal:<4.3"
+        ;;
+    2026)
+        PIMCORE_VERSION="^2026.1"
+        PHP_VERSION="8.5"
+        ;;
+    *)
+        echo "Usage: bin/switch-pimcore-version <11|12|2026>" >&2
+        exit 1
+        ;;
+esac
+
+if [ ! -f compose.override.yaml ]; then
+    echo "compose.override.yaml not found - copy compose.override.yaml.dist to compose.override.yaml and fill in your Pimcore license/instance values first." >&2
+    exit 1
+fi
+
+# The committed composer.json supports all Pimcore versions; it is narrowed temporarily and restored via git afterwards.
+if ! git diff --quiet -- composer.json 2>/dev/null; then
+    echo "composer.json has uncommitted changes - commit or stash them first." >&2
+    exit 1
+fi
+
+# Pin the PHP version in compose.override.yaml without touching the secrets configured there.
+if grep -q 'image: pimcore/pimcore:php' compose.override.yaml; then
+    sed -i.bak "s|image: pimcore/pimcore:php[0-9.]*-debug-latest|image: pimcore/pimcore:php${PHP_VERSION}-debug-latest|" compose.override.yaml
+    rm -f compose.override.yaml.bak
+else
+    sed -i.bak "/^  php:/a\\
+    image: pimcore/pimcore:php${PHP_VERSION}-debug-latest" compose.override.yaml
+    rm -f compose.override.yaml.bak
+fi
+
+if [ "$1" = "2026" ]; then
+    # Not installable alongside Pimcore 2026
+    bin/composer remove --dev --no-update pimcore/admin-ui-classic-bundle
+else
+    # Required by the test kernel of Pimcore 11 and 12
+    bin/composer require --dev --no-update "pimcore/admin-ui-classic-bundle:^1.6 || ^2.0"
+fi
+
+bin/composer update --with="pimcore/pimcore:${PIMCORE_VERSION}" ${CONSTRAINTS}
+
+git checkout -- composer.json
+
+# The compiled test container is not keyed by the Pimcore version
+docker compose run --rm php sh -c "rm -rf /var/www/html/tests/app/var/cache/*"
+
+echo ""
+echo "Switched to pimcore/pimcore:${PIMCORE_VERSION} on PHP ${PHP_VERSION}."
+echo "Run tests with: bin/run-tests"
