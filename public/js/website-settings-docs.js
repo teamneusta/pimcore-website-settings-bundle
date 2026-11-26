@@ -34,7 +34,7 @@
 
         const store = Ext.create('Ext.data.Store', {
             fields: [
-                'name', 'described', 'group', 'groupOrder', 'type', 'format', 'localized', 'siteSpecific', 'required',
+                'name', 'described', 'group', 'groupOrder', 'type', 'format', 'localized', 'siteSpecific', 'required', 'default', 'deprecated',
                 'environments', 'languages', 'sites', 'description', 'status', 'findings',
                 {name: 'groupLabel', calculate: groupLabel},
             ],
@@ -94,6 +94,7 @@
                         + (record.get('format') ? ' <small>(' + Ext.String.htmlEncode(record.get('format')) + ')</small>' : ''),
                 },
                 {text: t('neusta_website_settings_docs_required'), dataIndex: 'required', width: 90, renderer: yesNo},
+                {text: t('neusta_website_settings_docs_default'), dataIndex: 'default', width: 100, renderer: (value) => Ext.String.htmlEncode(value)},
                 {text: t('neusta_website_settings_docs_localized'), dataIndex: 'localized', width: 100, renderer: yesNo},
                 {text: t('neusta_website_settings_docs_site_specific'), dataIndex: 'siteSpecific', width: 110, renderer: yesNo},
                 {
@@ -110,7 +111,10 @@
                     dataIndex: 'description',
                     flex: 2,
                     cellWrap: true,
-                    renderer: (value) => Ext.String.htmlEncode(value),
+                    renderer: (value, meta, record) => (record.get('deprecated')
+                        ? '<strong>' + Ext.String.htmlEncode(t('neusta_website_settings_docs_deprecated')) + ':</strong> '
+                            + Ext.String.htmlEncode(record.get('deprecated')) + '<br>'
+                        : '') + Ext.String.htmlEncode(value),
                 },
                 {
                     text: t('neusta_website_settings_docs_findings'),

@@ -8,6 +8,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\LocalizedText;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\Setting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Pimcore\Model\DataObject\Folder;
 
@@ -78,6 +79,45 @@ final class SettingTest extends TestCase
     }
 
     #[Test]
+    public function it_keeps_the_default_as_stored(): void
+    {
+        self::assertTrue((new Setting('A flag.', Type::Bool, default: true))->default);
+        self::assertSame('20', (new Setting('A number.', format: new IntList(), default: 20))->default);
+        self::assertSame('1, 2', (new Setting('Some ids.', format: new IntList(), default: '1, 2'))->default);
+    }
+
+    #[Test]
+    #[TestWith(['A default of type "string" does not fit the type "bool".', Type::Bool, null, 'yes', false])]
+    #[TestWith(['A default of type "bool" does not fit the type "text".', Type::Text, null, true, false])]
+    #[TestWith(['A default of type "int" does not fit the type "object".', Type::Object, null, 1, false])]
+    #[TestWith(['A required website setting cannot have a default.', Type::Text, null, 'foo', true])]
+    public function it_rejects_a_default_that_does_not_fit(string $message, Type $type, null $format, bool|int|string $default, bool $required): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage($message);
+
+        new Setting('Something.', $type, $format, required: $required, default: $default);
+    }
+
+    #[Test]
+    public function it_rejects_a_default_invalid_for_the_format(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The default is invalid: Expected a list of integers separated by ",", but "x" is not an integer.');
+
+        new Setting('Some ids.', format: new IntList(), default: '1, x');
+    }
+
+    #[Test]
+    public function it_requires_a_reason_for_a_deprecation(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('A deprecated website setting needs a reason.');
+
+        new Setting('A flag.', Type::Bool, deprecated: ' ');
+    }
+
+    #[Test]
     public function it_defaults_to_an_unrestricted_global_optional_setting(): void
     {
         $setting = new Setting('A flag.', Type::Bool);
@@ -87,5 +127,7 @@ final class SettingTest extends TestCase
         self::assertFalse($setting->siteSpecific);
         self::assertFalse($setting->required);
         self::assertSame([], $setting->environments);
+        self::assertNull($setting->default);
+        self::assertNull($setting->deprecated);
     }
 }

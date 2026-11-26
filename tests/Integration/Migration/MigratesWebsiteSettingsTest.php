@@ -6,6 +6,7 @@ use Neusta\Pimcore\TestingFramework\ConfigurableKernel;
 use Neusta\Pimcore\TestingFramework\ResetDatabase;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\PimcoreWebsiteSettingReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ListingSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\WebsiteSettingMigration;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
@@ -62,6 +63,14 @@ final class MigratesWebsiteSettingsTest extends KernelTestCase
 
         self::assertNull($this->reader->getString('legacy_text', siteId: 0));
         self::assertTrue($this->writer->exists(new Identifier('legacy_text', null, null)));
+    }
+
+    #[Test]
+    public function it_adds_the_default_of_a_described_setting_without_value(): void
+    {
+        $this->migration->add(ListingSetting::PageSize);
+
+        self::assertSame('20', $this->reader->getString(ListingSetting::PageSize));
     }
 
     #[Test]

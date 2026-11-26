@@ -196,6 +196,11 @@ enum WebsiteSetting: string implements DescribedWebsiteSetting
 | `siteSpecific` | Values per site are expected.                                                                 |
 | `required`     | A missing or empty value is an error, there is no fallback.                                   |
 | `environments` | The kernel environments the setting may be active in, empty for all.                          |
+| `default`      | The value read if none is stored, as stored: a bool, or a text (numbers are taken as text).   |
+| `deprecated`   | Why the setting should not be used anymore; reading it triggers a deprecation.                |
+
+A `default` must fit the type and the format, e.g. `default: 20` for `new IntValue()`, and is not possible for a
+required setting or an element. `get()` converts it with its format, like a stored value.
 
 The description is a plain string, a `LocalizedText` with one text per locale (named arguments, falling back from
 `de_CH` to `de` to the first text), or any other `TranslatableInterface` like Symfony's `TranslatableMessage`.
@@ -218,6 +223,34 @@ a name must not be used twice and the environments must be listed in `environmen
 `Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog` (service id `neusta_pimcore_website_settings.catalog`) gives
 access to the described settings: `all()` returns every case, `find()` looks up the case of a name.
 
+### Attributes of your project
+
+Mark settings for your own needs with your own attributes on the cases, next to `#[Setting]`.
+`attribute()` returns them, e.g. in a listener or a decorator of your own:
+
+```php
+#[\Attribute(\Attribute::TARGET_CLASS_CONSTANT)]
+final class WithoutCacheTag
+{
+}
+
+enum WebsiteSetting: string implements DescribedWebsiteSetting
+{
+    use DescribedByAttribute;
+
+    #[Setting(description: 'The number of products per page.', format: new IntValue(), default: 20)]
+    #[WithoutCacheTag]
+    case PageSize = 'page_size';
+}
+
+// in a listener of the WebsiteSettingReadEvent
+if ($event->context->setting?->attribute(WithoutCacheTag::class)) {
+    return;
+}
+```
+
+They are created when the container is built, so their errors show up there as well.
+
 ## Checks and events
 
 The reader is decorated with the following decorators, from the outside in. They use the description of a setting,
@@ -227,7 +260,9 @@ whether it is read with an enum case or by its name; settings without a descript
 |--------------------------|----------------------------------|-------------------------------------------------------------------------------------------|
 | Getter verification      | `verify_getters` (`kernel.debug`) | Throws `Exception\GetterMismatch` if a setting is read with a getter or format that does not fit its declaration, even if it does not exist. |
 | Event                    | `events` (`true`)                | Dispatches a `Reader\WebsiteSettingReadEvent` with every value read, if anyone listens.   |
+| Defaults                 | always                           | Returns the `default` of a setting if no value is read, also outside of its environments. |
 | Environment restriction  | `restrict_environments` (`true`) | Returns `null` for a setting outside of its `environments` and logs a warning once if a value would have taken effect. |
+| Deprecations             | always                           | Triggers a deprecation when a `deprecated` setting is read.                               |
 
 A getter fits a declaration of its type. A format given to `get()` fits only a declared format it accepts
 (see `ValueFormat::accepts()`): `FloatValue` reads a setting declared as `IntValue`, `ObjectOf(DataObject::class)`
@@ -265,7 +300,7 @@ with the inner reader and the catalog as arguments:
 services:
     App\WebsiteSetting\LoggingWebsiteSettingReader:
         decorates: neusta_pimcore_website_settings.reader
-        decoration_priority: 5 # above 20: inside the environment restriction, below 0: outside the getter verification
+        decoration_priority: 5 # above 25: innermost, below 0: outside the getter verification
         arguments: ['@.inner', '@neusta_pimcore_website_settings.catalog']
 ```
 
@@ -284,7 +319,8 @@ e.g. in a deployment or a scheduled check against the production data. Run it in
 | error    | A required setting is not stored or empty.                                                                |
 | error    | A setting is stored with another type, or a value is invalid for its format (`ValueFormat::validate()`).  |
 | error    | A setting is active (a `true` bool or any other value) outside of its `environments`.                     |
-| warning  | An optional setting is not stored or empty, or references a deleted element.                              |
+| warning  | An optional setting is not stored or empty, or references a deleted element (naming its `default`).       |
+| warning  | A `deprecated` setting is still stored.                                                                   |
 | warning  | A setting has values per language or site, but is not `localized` or `siteSpecific`.                      |
 | warning  | A localized setting has no value for a language of the system settings, on a site or globally.            |
 | warning  | A site-specific setting has values for sites only, so other sites get none.                               |
@@ -298,8 +334,9 @@ The findings are also available as objects from `Neusta\Pimcore\WebsiteSettingsB
 
 With the Admin UI Classic (Pimcore 11 and 12), editors with the permission `website_settings` find the entry
 "Website Settings Documentation" in the "Settings" menu, below "Website Settings". It lists every setting with its
-type and format, whether it is required, localized or site-specific, its environments, the stored languages and
-sites, the description in the editor's language and the findings of the audit, grouped by `group`.
+type and format, whether it is required, localized or site-specific, its default, its environments, the stored
+languages and sites, the description in the editor's language (marked if deprecated) and the findings of the audit,
+grouped by `group`.
 
 The page needs the assets of the bundle (`bin/console assets:install`) and reads a JSON endpoint at
 `/admin/website-settings/docs`. Pimcore loads its route automatically from `config/pimcore/routing.php`;
@@ -338,6 +375,7 @@ Adds the website settings "max_items", "shop_name" (language "de"), "legacy_flag
 
 - The type is taken from the `#[Setting]` of a described setting, or else from the value (`bool`, a scalar for
   `text`, or the element). Only an empty value of a setting without description needs `type:`.
+- Without a value, a described setting gets its `default`; pass `''` for an empty text.
 - A value that does not fit the type, or that the format of the setting rejects (`ValueFormat::validate()`), throws.
 - `up()` adds a setting only if it is not stored yet for exactly this site and language, so values changed by editors
   are kept. `down()` deletes only the settings that still have the value of the migration, so it keeps values changed

@@ -77,7 +77,8 @@ final readonly class WebsiteSettingValue implements \Stringable
         $type = $metadata->type ?? $this->type ?? self::typeOf($this->value)
             ?? throw new \InvalidArgumentException(\sprintf('The type of the website setting %s is required, it is neither described nor given by a value.', $this));
 
-        $value = $this->value;
+        // the default of a described setting, unless a value is given
+        $value = $this->value ?? $metadata?->default;
         if (null !== $value && '' !== $value && null !== $reason = $metadata?->format?->validate(\is_scalar($value) ? (string) $value : $value)) {
             throw new \InvalidArgumentException(\sprintf('The value of the website setting %s is invalid: %s', $this, $reason));
         }

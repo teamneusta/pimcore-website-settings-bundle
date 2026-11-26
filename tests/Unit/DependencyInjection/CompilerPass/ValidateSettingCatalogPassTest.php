@@ -7,6 +7,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Exception\InvalidSettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\DuplicateSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\SettingWithInvalidAttribute;
+use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\SettingWithInvalidProjectAttribute;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\SettingWithoutAttribute;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\UndescribedSetting;
@@ -95,6 +96,15 @@ final class ValidateSettingCatalogPassTest extends TestCase
         $this->expectExceptionMessage(\sprintf('The website setting "%s::Foo" is not described correctly: A website setting needs a description.', SettingWithInvalidAttribute::class));
 
         self::process([SettingWithInvalidAttribute::class]);
+    }
+
+    #[Test]
+    public function it_rejects_an_invalid_attribute_of_the_project(): void
+    {
+        $this->expectException(InvalidSettingCatalog::class);
+        $this->expectExceptionMessage(\sprintf('The website setting "%s::Foo" is not described correctly: The cache lifetime must be positive.', SettingWithInvalidProjectAttribute::class));
+
+        self::process([SettingWithInvalidProjectAttribute::class]);
     }
 
     #[Test]

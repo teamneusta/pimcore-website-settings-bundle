@@ -52,6 +52,8 @@ final class WebsiteSettingDocsTest extends TestCase
             'localized' => false,
             'siteSpecific' => false,
             'required' => true,
+            'default' => '',
+            'deprecated' => '',
             'environments' => [],
             'languages' => [],
             'sites' => [3],

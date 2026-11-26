@@ -59,12 +59,14 @@ final readonly class WebsiteSettingAuditor
     private function auditSetting(string $name, Setting $metadata, array $rows, array $languages): array
     {
         if ([] === $rows) {
-            return [$metadata->required
-                ? Finding::error($name, 'Is required, but not stored.')
-                : Finding::warning($name, 'Is not stored, the fallback applies.')];
+            return [match (true) {
+                $metadata->required => Finding::error($name, 'Is required, but not stored.'),
+                null !== $metadata->default => Finding::warning($name, \sprintf('Is not stored, the default %s applies.', self::export($metadata->default))),
+                default => Finding::warning($name, 'Is not stored, the fallback applies.'),
+            }];
         }
 
-        $findings = [];
+        $findings = null === $metadata->deprecated ? [] : [Finding::warning($name, \sprintf('Is deprecated, but still stored: %s', $metadata->deprecated))];
         foreach ($rows as $row) {
             if ($finding = $this->auditRow($name, $metadata, $row)) {
                 $findings[] = $finding;
@@ -75,6 +77,11 @@ final readonly class WebsiteSettingAuditor
         array_push($findings, ...self::auditLanguages($name, $metadata, $rows, $languages));
 
         return $findings;
+    }
+
+    private static function export(bool|string $value): string
+    {
+        return \is_bool($value) ? ($value ? 'true' : 'false') : \sprintf('"%s"', $value);
     }
 
     private function auditRow(string $name, Setting $metadata, WebsiteSettingRow $row): ?Finding

@@ -7,6 +7,8 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocs;
 use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocsController;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Pimcore\PimcoreWebsiteConfig;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\Decorator\DefaultingWebsiteSettingReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\Decorator\DeprecationTriggeringWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\PimcoreWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\WebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Writer\PimcoreWebsiteSettingWriter;
@@ -27,6 +29,17 @@ return static function (ContainerConfigurator $configurator): void {
     $services->set('neusta_pimcore_website_settings.reader', PimcoreWebsiteSettingReader::class)
         ->arg('$config', service('.neusta_pimcore_website_settings.website_config'));
     $services->alias(WebsiteSettingReader::class, 'neusta_pimcore_website_settings.reader');
+
+    // within the environment restriction (20), so a restricted setting falls back to its default
+    $services->set('.neusta_pimcore_website_settings.reader.defaults', DefaultingWebsiteSettingReader::class)
+        ->decorate('neusta_pimcore_website_settings.reader', priority: 15)
+        ->arg('$inner', service('.inner'))
+        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'));
+
+    $services->set('.neusta_pimcore_website_settings.reader.deprecations', DeprecationTriggeringWebsiteSettingReader::class)
+        ->decorate('neusta_pimcore_website_settings.reader', priority: 25)
+        ->arg('$inner', service('.inner'))
+        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'));
 
     $services->set('neusta_pimcore_website_settings.writer', PimcoreWebsiteSettingWriter::class)
         ->arg('$config', service('.neusta_pimcore_website_settings.website_config'));

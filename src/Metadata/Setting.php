@@ -18,6 +18,11 @@ final readonly class Setting
     public Type $type;
 
     /**
+     * The value used if none is stored, as stored: a bool, or a text.
+     */
+    public bool|string|null $default;
+
+    /**
      * @param string|TranslatableInterface $description  for editors, who cannot see the code; also state the fallback if the setting is missing
      * @param Type|null                    $type         the stored type, taken from $format if omitted
      * @param ValueFormat<mixed>|null      $format       how the stored value is read; without, as its raw Pimcore type
@@ -26,8 +31,11 @@ final readonly class Setting
      * @param bool                         $siteSpecific values per site are expected
      * @param bool                         $required     a missing or empty value is an error, there is no fallback
      * @param list<string>                 $environments the kernel environments the setting may be active in, empty for all
+     * @param bool|int|float|string|null   $default      the value used if none is stored, as stored (numbers as text); not for elements
+     * @param string|null                  $deprecated   why the setting should not be used anymore, e.g. "Use x instead."
      *
-     * @throws \InvalidArgumentException if the description is empty, or neither type nor format is given, or they differ
+     * @throws \InvalidArgumentException if the description is empty, neither type nor format is given, they differ,
+     *                                   or the default does not fit
      */
     public function __construct(
         public string|TranslatableInterface $description,
@@ -38,6 +46,8 @@ final readonly class Setting
         public bool $siteSpecific = false,
         public bool $required = false,
         public array $environments = [],
+        bool|int|float|string|null $default = null,
+        public ?string $deprecated = null,
     ) {
         if (\is_string($description) && '' === trim($description)) {
             throw new \InvalidArgumentException('A website setting needs a description.');
@@ -58,5 +68,34 @@ final readonly class Setting
         if (\in_array('', $environments, true)) {
             throw new \InvalidArgumentException('An environment must not be empty.');
         }
+
+        if (null !== $deprecated && '' === trim($deprecated)) {
+            throw new \InvalidArgumentException('A deprecated website setting needs a reason.');
+        }
+
+        $this->default = null === $default ? null : $this->storedDefault($default, $required);
+    }
+
+    private function storedDefault(bool|int|float|string $default, bool $required): bool|string
+    {
+        if ($required) {
+            throw new \InvalidArgumentException('A required website setting cannot have a default.');
+        }
+
+        $stored = match (true) {
+            Type::Bool === $this->type && \is_bool($default) => $default,
+            Type::Text === $this->type && !\is_bool($default) => (string) $default,
+            default => throw new \InvalidArgumentException(\sprintf(
+                'A default of type "%s" does not fit the type "%s".',
+                get_debug_type($default),
+                $this->type->value,
+            )),
+        };
+
+        if (null !== $reason = $this->format?->validate($stored)) {
+            throw new \InvalidArgumentException(\sprintf('The default is invalid: %s', $reason));
+        }
+
+        return $stored;
     }
 }

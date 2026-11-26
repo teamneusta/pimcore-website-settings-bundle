@@ -6,6 +6,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Audit\Finding;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingRow;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
+use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ListingSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\InMemoryStoredSettings;
 use PHPUnit\Framework\Attributes\Test;
@@ -76,6 +77,21 @@ final class WebsiteSettingAuditorTest extends TestCase
             Finding::error('max_items', 'Is required, but not stored.'),
             Finding::warning('product_folder', 'Is not stored, the fallback applies.'),
         ], self::audit([]));
+    }
+
+    #[Test]
+    public function it_reports_the_default_of_a_missing_setting_and_a_stored_deprecated_one(): void
+    {
+        $findings = (new WebsiteSettingAuditor(
+            new SettingCatalog([ListingSetting::class]),
+            new InMemoryStoredSettings([self::row('legacy_teaser', 'bool', true)]),
+            'prod',
+        ))->audit();
+
+        self::assertEquals([
+            Finding::warning('page_size', 'Is not stored, the default "20" applies.'),
+            Finding::warning('legacy_teaser', 'Is deprecated, but still stored: Use the teaser of the category instead.'),
+        ], $findings);
     }
 
     #[Test]

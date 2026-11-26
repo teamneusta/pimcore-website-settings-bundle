@@ -1,6 +1,8 @@
 neusta_website_settings_docs: Website-Settings-Dokumentation
 neusta_website_settings_docs_search: Nach Name, Beschreibung, Typ oder Format suchen
 neusta_website_settings_docs_required: Pflicht
+neusta_website_settings_docs_default: Standardwert
+neusta_website_settings_docs_deprecated: Veraltet
 neusta_website_settings_docs_localized: Mehrsprachig
 neusta_website_settings_docs_site_specific: Pro Site
 neusta_website_settings_docs_environments: Umgebungen

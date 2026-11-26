@@ -3,9 +3,11 @@
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\Metadata;
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
+use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ListingSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\SettingWithoutAttribute;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSettingGroup;
+use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\WithoutCacheTag;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +30,14 @@ final class DescribedByAttributeTest extends TestCase
     {
         self::assertSame(ShopSetting::ShopName->metadata(), ShopSetting::ShopName->metadata());
         self::assertNotSame(ShopSetting::ShopName->metadata(), ShopSetting::MaxItems->metadata());
+    }
+
+    #[Test]
+    public function it_returns_an_attribute_of_the_project(): void
+    {
+        self::assertInstanceOf(WithoutCacheTag::class, ListingSetting::PageSize->attribute(WithoutCacheTag::class));
+        self::assertSame(ListingSetting::PageSize->attribute(WithoutCacheTag::class), ListingSetting::PageSize->attribute(WithoutCacheTag::class));
+        self::assertNull(ListingSetting::LegacyTeaser->attribute(WithoutCacheTag::class));
     }
 
     #[Test]

@@ -6,10 +6,11 @@ use Neusta\Pimcore\TestingFramework\Attribute\Kernel\ConfigureExtension;
 use Neusta\Pimcore\TestingFramework\ConfigurableKernel;
 use Neusta\Pimcore\TestingFramework\ResetDatabase;
 use Neusta\Pimcore\WebsiteSettingsBundle\Exception\GetterMismatch;
+use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\Decorator\GetterVerifyingWebsiteSettingReader;
-use Neusta\Pimcore\WebsiteSettingsBundle\Reader\PimcoreWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\WebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\WebsiteSettingReadEvent;
+use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ListingSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Writer\Data;
 use Neusta\Pimcore\WebsiteSettingsBundle\Writer\Identifier;
@@ -33,6 +34,16 @@ final class ReaderDecoratorsTest extends KernelTestCase
         $this->expectException(GetterMismatch::class);
 
         self::reader()->getString(ShopSetting::MaintenanceMode);
+    }
+
+    #[Test]
+    #[ConfigureExtension('neusta_pimcore_website_settings', ['enums' => [ListingSetting::class]])]
+    public function the_reader_returns_the_default_of_a_missing_setting(): void
+    {
+        $values = self::listen();
+
+        self::assertSame(20, self::reader()->get(ListingSetting::PageSize, new IntValue()));
+        self::assertSame([20], $values->getArrayCopy());
     }
 
     #[Test]
@@ -82,7 +93,6 @@ final class ReaderDecoratorsTest extends KernelTestCase
         self::save(ShopSetting::MaintenanceMode, Data::bool(true));
         $values = self::listen();
 
-        self::assertInstanceOf(PimcoreWebsiteSettingReader::class, self::reader());
         self::assertTrue(self::reader()->getBool(ShopSetting::MaintenanceMode));
         self::assertSame([], $values->getArrayCopy());
     }

@@ -1,6 +1,8 @@
 neusta_website_settings_docs: Website Settings Documentation
 neusta_website_settings_docs_search: Search by name, description, type or format
 neusta_website_settings_docs_required: Required
+neusta_website_settings_docs_default: Default
+neusta_website_settings_docs_deprecated: Deprecated
 neusta_website_settings_docs_localized: Localized
 neusta_website_settings_docs_site_specific: Site-specific
 neusta_website_settings_docs_environments: Environments

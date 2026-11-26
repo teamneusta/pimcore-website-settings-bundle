@@ -12,4 +12,15 @@ interface DescribedWebsiteSetting extends \BackedEnum
      * @throws \LogicException if the case is not described
      */
     public function metadata(): Setting;
+
+    /**
+     * Returns an attribute of the case, e.g. one of the project to mark settings for its own needs.
+     *
+     * @template T of object
+     *
+     * @param class-string<T> $class
+     *
+     * @return T|null
+     */
+    public function attribute(string $class): ?object;
 }

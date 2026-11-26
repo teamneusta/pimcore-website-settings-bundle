@@ -44,6 +44,11 @@ final class ValidateSettingCatalogPass implements CompilerPassInterface
         foreach ((new SettingCatalog($enums))->all() as $setting) {
             try {
                 $metadata = $setting->metadata();
+
+                // also the attributes of the project, to report their errors when the container is built
+                foreach ((new \ReflectionEnumBackedCase($setting::class, $setting->name))->getAttributes() as $attribute) {
+                    $attribute->newInstance();
+                }
             } catch (\Throwable $e) {
                 throw InvalidSettingCatalog::invalidMetadata($setting, $e);
             }
