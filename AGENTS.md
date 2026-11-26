@@ -80,6 +80,8 @@ For changes that depend on the Pimcore version, run steps 2 and 3 on every suppo
 - The test paths mirror `src/`. Integration tests get private services via public aliases
   in `tests/app/config/services.yaml`.
 - Write a failing test first when fixing a bug.
+- Deprecations triggered by our code, or by its calls into a dependency, fail the tests;
+  those the dependencies trigger among themselves are ignored (see `phpunit.xml.dist`).
 
 ## Git
 
