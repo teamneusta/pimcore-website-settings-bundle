@@ -143,6 +143,7 @@ Site and language of the `Identifier` are matched exactly: saving a site-specifi
 one, even though reading falls back from one to the other.
 
 Saving and deleting clear Pimcore's runtime caches, so a read within the same request sees the change.
+Saving a described setting with an invalid value fails, see [Validation on save](#validation-on-save).
 
 ## Describing website settings
 
@@ -360,6 +361,22 @@ website-settings:audit:
 Like Pimcore, the audit lets a value for all languages cover every language, and a global value every site.
 The findings are also available as objects from `Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor`
 (service id `neusta_pimcore_website_settings.auditor`).
+
+### Validation on save
+
+Saving a described setting fails with `Exception\InvalidWebsiteSetting` if the audit would report an error for its
+value: another type, a value that is invalid for its format, or an active value outside of its `environments`.
+This applies to every save through Pimcore's `WebsiteSetting::save()`: in the backend, in migrations, in imports and
+with the `WebsiteSettingWriter`. The exception is a Pimcore `ValidationException`, so the backend responds with its
+message.
+
+An empty value passes, since the backend creates a setting before its value is entered; a missing required value is
+left to the audit. Settings without a description and the warnings of the audit never block saving.
+
+```yaml
+neusta_pimcore_website_settings:
+    validate_on_save: false # default: true
+```
 
 ## Documentation in the Pimcore backend
 

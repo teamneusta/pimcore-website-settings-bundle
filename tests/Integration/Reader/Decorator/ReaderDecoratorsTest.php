@@ -47,7 +47,8 @@ final class ReaderDecoratorsTest extends KernelTestCase
     }
 
     #[Test]
-    #[ConfigureExtension('neusta_pimcore_website_settings', ['enums' => [ShopSetting::class]])]
+    // stores a value outside of its environments, which saving would reject
+    #[ConfigureExtension('neusta_pimcore_website_settings', ['enums' => [ShopSetting::class], 'validate_on_save' => false])]
     public function a_setting_is_ignored_outside_of_its_environments(): void
     {
         self::save(ShopSetting::MaintenanceMode, Data::bool(true));
@@ -57,7 +58,8 @@ final class ReaderDecoratorsTest extends KernelTestCase
     }
 
     #[Test]
-    #[ConfigureExtension('neusta_pimcore_website_settings', ['enums' => [ShopSetting::class]])]
+    // stores a value outside of its environments, which saving would reject
+    #[ConfigureExtension('neusta_pimcore_website_settings', ['enums' => [ShopSetting::class], 'validate_on_save' => false])]
     public function the_event_carries_the_restricted_value(): void
     {
         self::save(ShopSetting::MaintenanceMode, Data::bool(true));
@@ -87,6 +89,7 @@ final class ReaderDecoratorsTest extends KernelTestCase
         'verify_getters' => false,
         'restrict_environments' => false,
         'events' => false,
+        'validate_on_save' => false,
     ])]
     public function the_decorators_can_be_disabled(): void
     {

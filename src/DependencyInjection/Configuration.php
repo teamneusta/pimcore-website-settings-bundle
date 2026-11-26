@@ -39,6 +39,10 @@ final class Configuration implements ConfigurationInterface
                     ->info('Dispatches a WebsiteSettingReadEvent with every value read.')
                     ->defaultTrue()
                 ->end()
+                ->booleanNode('validate_on_save')
+                    ->info('Rejects saving a described setting with an error of the audit, e.g. a wrong type or an invalid value.')
+                    ->defaultTrue()
+                ->end()
             ->end();
 
         return $treeBuilder;

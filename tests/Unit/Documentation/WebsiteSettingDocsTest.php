@@ -2,6 +2,7 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\Documentation;
 
+use Neusta\Pimcore\WebsiteSettingsBundle\Audit\RowAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingRow;
 use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocs;
@@ -29,7 +30,7 @@ final class WebsiteSettingDocsTest extends TestCase
 
         $storedSettings = new InMemoryStoredSettings($rows, ['en', 'de']);
         $catalog = new SettingCatalog([ShopSetting::class]);
-        $docs = new WebsiteSettingDocs($catalog, new WebsiteSettingAuditor($catalog, $storedSettings, 'prod'), $storedSettings, $translator);
+        $docs = new WebsiteSettingDocs($catalog, new WebsiteSettingAuditor($catalog, $storedSettings, new RowAuditor('prod')), $storedSettings, $translator);
 
         $entries = [];
         foreach ($docs->build($locale) as $entry) {

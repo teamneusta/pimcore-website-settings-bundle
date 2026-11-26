@@ -19,7 +19,7 @@ final class NeustaPimcoreWebsiteSettingsExtension extends ConfigurableExtension
     #[\Override]
     protected function loadInternal(array $mergedConfig, ContainerBuilder $container): void
     {
-        /** @var array{enums: list<string>, environments: list<string>, verify_getters: bool|null, restrict_environments: bool, events: bool} $mergedConfig */
+        /** @var array{enums: list<string>, environments: list<string>, verify_getters: bool|null, restrict_environments: bool, events: bool, validate_on_save: bool} $mergedConfig */
         $loader = new PhpFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/config'));
 
         $loader->load('services.php');
@@ -34,6 +34,10 @@ final class NeustaPimcoreWebsiteSettingsExtension extends ConfigurableExtension
 
         if ($mergedConfig['verify_getters'] ?? $container->getParameter('kernel.debug')) {
             $loader->load('services_verify_getters.php');
+        }
+
+        if ($mergedConfig['validate_on_save']) {
+            $loader->load('services_validate_on_save.php');
         }
 
         // the Admin UI Classic is optional, it is not installable with Pimcore 2026

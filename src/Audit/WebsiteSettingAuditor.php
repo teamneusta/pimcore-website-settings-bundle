@@ -5,7 +5,6 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Audit;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\Setting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\SettingName;
-use Neusta\Pimcore\WebsiteSettingsBundle\Type;
 
 /**
  * Compares the stored website settings with their descriptions in the {@see SettingCatalog}.
@@ -14,13 +13,11 @@ final readonly class WebsiteSettingAuditor
 {
     /**
      * @internal
-     *
-     * @param string $environment the kernel environment the settings are audited for
      */
     public function __construct(
         private SettingCatalog $catalog,
         private StoredSettings $storedSettings,
-        private string $environment,
+        private RowAuditor $rowAuditor,
     ) {
     }
 
@@ -68,7 +65,7 @@ final readonly class WebsiteSettingAuditor
 
         $findings = null === $metadata->deprecated ? [] : [Finding::warning($name, \sprintf('Is deprecated, but still stored: %s', $metadata->deprecated))];
         foreach ($rows as $row) {
-            if ($finding = $this->auditRow($name, $metadata, $row)) {
+            if ($finding = $this->rowAuditor->audit($name, $metadata, $row)) {
                 $findings[] = $finding;
             }
         }
@@ -82,40 +79,6 @@ final readonly class WebsiteSettingAuditor
     private static function export(bool|string $value): string
     {
         return \is_bool($value) ? ($value ? 'true' : 'false') : \sprintf('"%s"', $value);
-    }
-
-    private function auditRow(string $name, Setting $metadata, WebsiteSettingRow $row): ?Finding
-    {
-        if ($row->type !== $metadata->type->value) {
-            return Finding::error($name, \sprintf('Is stored as type "%s"%s, but "%s" is expected.', $row->type, $row->where(), $metadata->type->value));
-        }
-
-        if ($this->isActiveOutsideOfItsEnvironments($metadata, $row)) {
-            return Finding::error($name, \sprintf(
-                'Is active%s, but only allowed in the environments "%s" (this is "%s").',
-                $row->where(),
-                implode('", "', $metadata->environments),
-                $this->environment,
-            ));
-        }
-
-        if (Type::Bool === $metadata->type) {
-            return null;
-        }
-
-        if ($row->isEmpty()) {
-            $message = Type::Text === $metadata->type
-                ? \sprintf('Has an empty value%s.', $row->where())
-                : \sprintf('References no element%s, it is empty or was deleted.', $row->where());
-
-            return $metadata->required ? Finding::error($name, $message) : Finding::warning($name, $message);
-        }
-
-        if (null !== $reason = $metadata->format?->validate($row->value)) {
-            return Finding::error($name, \sprintf('Has an invalid value%s: %s', $row->where(), $reason));
-        }
-
-        return null;
     }
 
     /**
@@ -175,15 +138,6 @@ final readonly class WebsiteSettingAuditor
         }
 
         return $findings;
-    }
-
-    private function isActiveOutsideOfItsEnvironments(Setting $metadata, WebsiteSettingRow $row): bool
-    {
-        if ([] === $metadata->environments || \in_array($this->environment, $metadata->environments, true)) {
-            return false;
-        }
-
-        return Type::Bool === $metadata->type ? true === $row->value : !$row->isEmpty();
     }
 
     /**

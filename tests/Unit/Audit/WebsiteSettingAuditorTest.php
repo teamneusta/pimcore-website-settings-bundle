@@ -3,6 +3,7 @@
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\Audit;
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\Finding;
+use Neusta\Pimcore\WebsiteSettingsBundle\Audit\RowAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingRow;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
@@ -26,7 +27,7 @@ final class WebsiteSettingAuditorTest extends TestCase
         return (new WebsiteSettingAuditor(
             new SettingCatalog([ShopSetting::class]),
             new InMemoryStoredSettings($rows, $languages),
-            $environment,
+            new RowAuditor($environment),
         ))->audit();
     }
 
@@ -85,7 +86,7 @@ final class WebsiteSettingAuditorTest extends TestCase
         $findings = (new WebsiteSettingAuditor(
             new SettingCatalog([ListingSetting::class]),
             new InMemoryStoredSettings([self::row('legacy_teaser', 'bool', true)]),
-            'prod',
+            new RowAuditor('prod'),
         ))->audit();
 
         self::assertEquals([
@@ -107,7 +108,7 @@ final class WebsiteSettingAuditorTest extends TestCase
     public function it_reports_another_type(): void
     {
         self::assertSame(
-            ['error: Is stored as type "text", but "bool" is expected.'],
+            ['error: Has the type "text", but "bool" is expected.'],
             self::findingsOf(ShopSetting::MaintenanceMode, [self::row(ShopSetting::MaintenanceMode, 'text', '1')]),
         );
     }

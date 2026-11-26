@@ -17,7 +17,8 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-#[ConfigureExtension('neusta_pimcore_website_settings', ['enums' => [ShopSetting::class]])]
+// stores invalid values to audit them, which saving would reject
+#[ConfigureExtension('neusta_pimcore_website_settings', ['enums' => [ShopSetting::class], 'validate_on_save' => false])]
 final class AuditWebsiteSettingsCommandTest extends KernelTestCase
 {
     use ConfigurableKernel;

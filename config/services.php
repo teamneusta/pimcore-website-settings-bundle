@@ -3,6 +3,7 @@
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\AuditWebsiteSettingsCommand;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\FindingLocator;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\PimcoreStoredSettings;
+use Neusta\Pimcore\WebsiteSettingsBundle\Audit\RowAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocs;
 use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocsController;
@@ -54,8 +55,11 @@ return static function (ContainerConfigurator $configurator): void {
     $services->set('neusta_pimcore_website_settings.auditor', WebsiteSettingAuditor::class)
         ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'))
         ->arg('$storedSettings', service('.neusta_pimcore_website_settings.stored_settings'))
-        ->arg('$environment', param('kernel.environment'));
+        ->arg('$rowAuditor', service('.neusta_pimcore_website_settings.row_auditor'));
     $services->alias(WebsiteSettingAuditor::class, 'neusta_pimcore_website_settings.auditor');
+
+    $services->set('.neusta_pimcore_website_settings.row_auditor', RowAuditor::class)
+        ->arg('$environment', param('kernel.environment'));
 
     $services->set('.neusta_pimcore_website_settings.stored_settings', PimcoreStoredSettings::class);
 

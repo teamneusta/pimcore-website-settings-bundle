@@ -2,6 +2,7 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\Documentation;
 
+use Neusta\Pimcore\WebsiteSettingsBundle\Audit\RowAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocs;
 use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocsController;
@@ -25,7 +26,7 @@ final class WebsiteSettingDocsControllerTest extends TestCase
         $userResolver->method('getUser')->willReturn($user);
 
         return new WebsiteSettingDocsController(
-            new WebsiteSettingDocs($catalog, new WebsiteSettingAuditor($catalog, $storedSettings, 'prod'), $storedSettings, new Translator('en')),
+            new WebsiteSettingDocs($catalog, new WebsiteSettingAuditor($catalog, $storedSettings, new RowAuditor('prod')), $storedSettings, new Translator('en')),
             $userResolver,
         );
     }
