@@ -4,7 +4,6 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Format;
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Exception\InvalidValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
-use Neusta\Pimcore\WebsiteSettingsBundle\ValueFormat;
 
 /**
  * A list of strings stored as separated text, e.g. "foo, bar"; parts are trimmed, empty parts dropped.

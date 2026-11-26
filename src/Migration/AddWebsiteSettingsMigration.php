@@ -4,7 +4,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Migration;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
-use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingWriter;
+use Neusta\Pimcore\WebsiteSettingsBundle\Writer\PimcoreWebsiteSettingWriter;
 
 /**
  * A migration that only adds website settings: list them in {@see self::websiteSettings()},

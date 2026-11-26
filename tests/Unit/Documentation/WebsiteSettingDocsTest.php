@@ -5,7 +5,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\Documentation;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingRow;
 use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocs;
-use Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\InMemoryStoredSettings;
 use PHPUnit\Framework\Attributes\Test;

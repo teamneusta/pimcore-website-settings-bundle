@@ -3,7 +3,7 @@
 namespace Neusta\Pimcore\WebsiteSettingsBundle\DependencyInjection\CompilerPass;
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Exception\InvalidSettingCatalog;
-use Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;

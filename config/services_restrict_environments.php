@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-use Neusta\Pimcore\WebsiteSettingsBundle\Decorator\EnvironmentRestrictingWebsiteSettingReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\Decorator\EnvironmentRestrictingWebsiteSettingReader;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;

@@ -2,8 +2,8 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures;
 
-use Neusta\Pimcore\WebsiteSettingsBundle\AbstractWebsiteSettingReaderDecorator;
-use Neusta\Pimcore\WebsiteSettingsBundle\ReadContext;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\AbstractWebsiteSettingReaderDecorator;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadContext;
 
 final class RecordingDecorator extends AbstractWebsiteSettingReaderDecorator
 {

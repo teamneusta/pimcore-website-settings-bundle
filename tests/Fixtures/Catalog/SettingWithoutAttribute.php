@@ -2,8 +2,8 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog;
 
-use Neusta\Pimcore\WebsiteSettingsBundle\DescribedByAttribute;
-use Neusta\Pimcore\WebsiteSettingsBundle\DescribedWebsiteSetting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedByAttribute;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
 
 enum SettingWithoutAttribute: string implements DescribedWebsiteSetting
 {

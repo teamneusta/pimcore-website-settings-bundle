@@ -13,7 +13,7 @@ final class InvalidValue extends \UnexpectedValueException implements WebsiteSet
     }
 
     /**
-     * Thrown by a {@see \Neusta\Pimcore\WebsiteSettingsBundle\ValueFormat}, which does not know the setting name.
+     * Thrown by a {@see \Neusta\Pimcore\WebsiteSettingsBundle\Format\ValueFormat}, which does not know the setting name.
      */
     public static function because(string $reason): self
     {

@@ -2,7 +2,7 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Exception;
 
-use Neusta\Pimcore\WebsiteSettingsBundle\DescribedWebsiteSetting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
 
 /**
  * The configured enums of website settings are invalid; reported when the container is built.

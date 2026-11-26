@@ -4,7 +4,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\DependencyInjection\Co
 
 use Neusta\Pimcore\WebsiteSettingsBundle\DependencyInjection\CompilerPass\ValidateSettingCatalogPass;
 use Neusta\Pimcore\WebsiteSettingsBundle\Exception\InvalidSettingCatalog;
-use Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\DuplicateSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\SettingWithInvalidAttribute;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\SettingWithoutAttribute;

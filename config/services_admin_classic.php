@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-use Neusta\Pimcore\WebsiteSettingsBundle\Admin\AddAdminScriptsListener;
+use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\AddAdminScriptsListener;
 use Pimcore\Event\BundleManagerEvents;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 

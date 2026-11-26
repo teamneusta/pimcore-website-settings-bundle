@@ -2,8 +2,8 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures;
 
+use Neusta\Pimcore\WebsiteSettingsBundle\Format\ValueFormat;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
-use Neusta\Pimcore\WebsiteSettingsBundle\ValueFormat;
 use Pimcore\Model\DataObject\Folder;
 
 /**

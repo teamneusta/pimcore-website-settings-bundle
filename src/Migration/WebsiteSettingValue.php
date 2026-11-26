@@ -2,11 +2,11 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Migration;
 
-use Neusta\Pimcore\WebsiteSettingsBundle\Data;
-use Neusta\Pimcore\WebsiteSettingsBundle\DescribedWebsiteSetting;
-use Neusta\Pimcore\WebsiteSettingsBundle\Identifier;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSetting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Writer\Data;
+use Neusta\Pimcore\WebsiteSettingsBundle\Writer\Identifier;
+use Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSetting;
 use Pimcore\Model\Asset;
 use Pimcore\Model\DataObject;
 use Pimcore\Model\Document;

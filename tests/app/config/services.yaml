@@ -1,13 +1,13 @@
 services:
   # the bundle keeps its services private, the integration tests fetch them through these aliases
   test.website_setting_reader:
-    alias: Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingReader
+    alias: Neusta\Pimcore\WebsiteSettingsBundle\Reader\WebsiteSettingReader
     public: true
 
   test.website_setting_writer:
-    alias: Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriter
+    alias: Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSettingWriter
     public: true
 
   test.setting_catalog:
-    alias: Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog
+    alias: Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog
     public: true

@@ -2,7 +2,7 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Documentation;
 
-use Neusta\Pimcore\WebsiteSettingsBundle\ValueFormat;
+use Neusta\Pimcore\WebsiteSettingsBundle\Format\ValueFormat;
 
 /**
  * A best-effort label of a format for editors, e.g. `ObjectOf(Folder)` or `DateValue("d.m.Y")`.

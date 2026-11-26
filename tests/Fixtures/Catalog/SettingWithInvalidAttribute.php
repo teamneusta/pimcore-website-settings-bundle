@@ -2,9 +2,9 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog;
 
-use Neusta\Pimcore\WebsiteSettingsBundle\DescribedByAttribute;
-use Neusta\Pimcore\WebsiteSettingsBundle\DescribedWebsiteSetting;
-use Neusta\Pimcore\WebsiteSettingsBundle\Setting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedByAttribute;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\Setting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
 
 enum SettingWithInvalidAttribute: string implements DescribedWebsiteSetting

@@ -2,8 +2,8 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Migration;
 
-use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingWriter;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
+use Neusta\Pimcore\WebsiteSettingsBundle\Writer\PimcoreWebsiteSettingWriter;
 
 /**
  * Adds and deletes website settings in Doctrine migrations; see {@see AddWebsiteSettingsMigration} for the simple case.

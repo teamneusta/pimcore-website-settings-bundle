@@ -2,8 +2,8 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Exception;
 
-use Neusta\Pimcore\WebsiteSettingsBundle\ReadContext;
-use Neusta\Pimcore\WebsiteSettingsBundle\Setting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\Setting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadContext;
 
 /**
  * A described website setting is read with a getter or format that does not fit its {@see Setting}.

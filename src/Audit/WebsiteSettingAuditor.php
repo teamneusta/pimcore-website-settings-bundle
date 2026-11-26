@@ -2,8 +2,8 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Audit;
 
-use Neusta\Pimcore\WebsiteSettingsBundle\Setting;
-use Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\Setting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\SettingName;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
 

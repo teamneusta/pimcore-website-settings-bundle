@@ -1,16 +1,16 @@
 <?php declare(strict_types=1);
 
+use Neusta\Pimcore\WebsiteSettingsBundle\Audit\AuditWebsiteSettingsCommand;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\PimcoreStoredSettings;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor;
-use Neusta\Pimcore\WebsiteSettingsBundle\Command\AuditWebsiteSettingsCommand;
-use Neusta\Pimcore\WebsiteSettingsBundle\Controller\WebsiteSettingDocsController;
 use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocs;
+use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocsController;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Pimcore\PimcoreWebsiteConfig;
-use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingReader;
-use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingWriter;
-use Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingReader;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriter;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\PimcoreWebsiteSettingReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\WebsiteSettingReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\Writer\PimcoreWebsiteSettingWriter;
+use Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSettingWriter;
 use Pimcore\Security\User\TokenStorageUserResolver;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 

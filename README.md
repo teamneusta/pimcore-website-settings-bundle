@@ -26,11 +26,11 @@ Typed, documented and audited website settings for Pimcore.
 
 ## Reading website settings
 
-Inject `Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingReader` (service id `neusta_pimcore_website_settings.reader`).
+Inject `Neusta\Pimcore\WebsiteSettingsBundle\Reader\WebsiteSettingReader` (service id `neusta_pimcore_website_settings.reader`).
 It has one getter per Pimcore type, so the type is stated once, at the call site:
 
 ```php
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\WebsiteSettingReader;
 
 final class MaintenanceService
 {
@@ -118,12 +118,12 @@ $this->websiteSettings->get('max_items', new IntValue(), siteId: 3);
 
 ## Writing website settings
 
-Inject `Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriter` (service id `neusta_pimcore_website_settings.writer`):
+Inject `Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSettingWriter` (service id `neusta_pimcore_website_settings.writer`):
 
 ```php
-use Neusta\Pimcore\WebsiteSettingsBundle\Data;
-use Neusta\Pimcore\WebsiteSettingsBundle\Identifier;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSetting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Writer\Data;
+use Neusta\Pimcore\WebsiteSettingsBundle\Writer\Identifier;
+use Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSetting;
 
 $this->websiteSettings->save(new WebsiteSetting(
     new Identifier('maintenance_mode', siteId: null, language: null),
@@ -145,11 +145,11 @@ Describe every setting of your project on a string-backed enum. Each case gets a
 the enum implements `DescribedWebsiteSetting` with the trait `DescribedByAttribute`:
 
 ```php
-use Neusta\Pimcore\WebsiteSettingsBundle\DescribedByAttribute;
-use Neusta\Pimcore\WebsiteSettingsBundle\DescribedWebsiteSetting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedByAttribute;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
-use Neusta\Pimcore\WebsiteSettingsBundle\LocalizedText;
-use Neusta\Pimcore\WebsiteSettingsBundle\Setting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\LocalizedText;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\Setting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -215,7 +215,7 @@ The enums are validated when the container is built (e.g. by `cache:warmup` or `
 implement `DescribedWebsiteSetting` and be backed by string, every case needs a valid `#[Setting]`,
 a name must not be used twice and the environments must be listed in `environments` (if given).
 
-`Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog` (service id `neusta_pimcore_website_settings.catalog`) gives
+`Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog` (service id `neusta_pimcore_website_settings.catalog`) gives
 access to the described settings: `all()` returns every case, `find()` looks up the case of a name.
 
 ## Checks and events
@@ -226,7 +226,7 @@ whether it is read with an enum case or by its name; settings without a descript
 | Decorator                | Configuration                    | Does                                                                                      |
 |--------------------------|----------------------------------|-------------------------------------------------------------------------------------------|
 | Getter verification      | `verify_getters` (`kernel.debug`) | Throws `Exception\GetterMismatch` if a setting is read with a getter or format that does not fit its declaration, even if it does not exist. |
-| Event                    | `events` (`true`)                | Dispatches a `Event\WebsiteSettingReadEvent` with every value read, if anyone listens.   |
+| Event                    | `events` (`true`)                | Dispatches a `Reader\WebsiteSettingReadEvent` with every value read, if anyone listens.   |
 | Environment restriction  | `restrict_environments` (`true`) | Returns `null` for a setting outside of its `environments` and logs a warning once if a value would have taken effect. |
 
 A getter fits a declaration of its type. A format given to `get()` fits only a declared format it accepts
@@ -244,7 +244,7 @@ The event carries the value after the environment restriction, along with a `Rea
 language, site and the described setting):
 
 ```php
-use Neusta\Pimcore\WebsiteSettingsBundle\Event\WebsiteSettingReadEvent;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\WebsiteSettingReadEvent;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
 #[AsEventListener]

@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-use Neusta\Pimcore\WebsiteSettingsBundle\Decorator\EventDispatchingWebsiteSettingReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\Decorator\EventDispatchingWebsiteSettingReader;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
