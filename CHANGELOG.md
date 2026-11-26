@@ -20,3 +20,5 @@
 - Add `Test\InMemoryWebsiteSettingReader` and `Test\WebsiteSettingAssertions` for the tests of projects
 - Add `AddWebsiteSettingsMigration` and `MigratesWebsiteSettings` to add and delete website settings in Doctrine migrations
 - Reject saving a described setting with an invalid value, in the backend and in code (`validate_on_save`)
+- Add a PHPStan extension that reports reads with a getter or format that does not fit the description of a setting,
+  reads of deprecated settings and names backed by int

@@ -1,0 +1,7 @@
+includes:
+	- ../../../extension.neon
+
+parameters:
+	neustaWebsiteSettings:
+		enums:
+			- Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting

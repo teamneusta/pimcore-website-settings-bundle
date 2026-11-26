@@ -72,6 +72,11 @@
     "sort-packages": true
   },
   "extra": {
+    "phpstan": {
+      "includes": [
+        "extension.neon"
+      ]
+    },
     "pimcore": {
       "bundles": [
         "Neusta\\Pimcore\\WebsiteSettingsBundle\\NeustaPimcoreWebsiteSettingsBundle"

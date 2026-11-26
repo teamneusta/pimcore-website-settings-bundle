@@ -17,13 +17,11 @@ final class GetterVerifyingWebsiteSettingReader extends AbstractWebsiteSettingRe
     #[\Override]
     protected function beforeRead(ReadContext $context): void
     {
-        if (!$declared = $context->metadata()) {
+        if (null === $declared = $context->metadata()) {
             return;
         }
 
-        $fits = $declared->type === $context->type && (null === $context->format || (null !== $declared->format && $context->format->accepts($declared->format)));
-
-        if (!$fits) {
+        if (!$context->fits($declared)) {
             throw GetterMismatch::forRead($context, $declared);
         }
     }

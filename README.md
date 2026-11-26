@@ -442,6 +442,46 @@ decorators of the reader service).
 > `deleteWebsiteSetting()` deletes the setting whatever its value, also one an editor changed.
 > Only `down()` of `AddWebsiteSettingsMigration` keeps changed values.
 
+## Static analysis with PHPStan
+
+The bundle comes with an extension for PHPStan 2 that reports, while analysing, what the getter verification and the
+deprecations report at runtime. With `phpstan/extension-installer` it is loaded automatically, otherwise include it:
+
+```neon
+includes:
+    - vendor/teamneusta/pimcore-website-settings-bundle/extension.neon
+```
+
+| Identifier                      | Reports                                                                                |
+|---------------------------------|----------------------------------------------------------------------------------------|
+| `websiteSetting.getterMismatch` | A described setting is read with a getter or format that does not fit its declaration. |
+| `websiteSetting.deprecated`     | A `deprecated` setting is read.                                                        |
+| `websiteSetting.intBackedName`  | A setting is read with an enum case backed by int.                                     |
+
+It checks the reads of every `WebsiteSettingReader`, also of `Test\InMemoryWebsiteSettingReader` and your own
+decorators, if the name is an enum case or a string. It finds names given as strings in the enums configured for it,
+usually the same as in the bundle:
+
+```neon
+parameters:
+    neustaWebsiteSettings:
+        enums:
+            - App\WebsiteSetting
+```
+
+A format given to `get()` is checked if it is created right there with constant arguments, e.g. `new DateValue('d.m.Y')`;
+for any other format, only a setting declared without a format is reported. To do so, the extension loads the enums of
+your project and creates the formats while analysing, as the bundle does when the container is built.
+
+> [!TIP]
+> Turn off a rule for the whole project with its identifier:
+>
+> ```neon
+> parameters:
+>     ignoreErrors:
+>         - identifier: websiteSetting.deprecated
+> ```
+
 ## Testing
 
 For unit tests of your own code, `Test\InMemoryWebsiteSettingReader` reads website settings from memory, without

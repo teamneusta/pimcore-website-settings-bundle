@@ -1,0 +1,20 @@
+parameters:
+	neustaWebsiteSettings:
+		# the enums of website settings, as configured in the bundle, to also check reads by name
+		enums: []
+
+parametersSchema:
+	neustaWebsiteSettings: structure([
+		enums: listOf(string())
+	])
+
+services:
+	-
+		class: Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\DescribedSettings
+		arguments:
+			enums: %neustaWebsiteSettings.enums%
+
+	-
+		class: Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ReadWebsiteSettingRule
+		tags:
+			- phpstan.rules.rule

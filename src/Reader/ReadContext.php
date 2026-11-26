@@ -40,6 +40,30 @@ final readonly class ReadContext
     }
 
     /**
+     * Whether the call fits the declaration: the getter reads the declared type, a format accepts the declared format.
+     *
+     * @internal
+     */
+    public function fits(Setting $declared): bool
+    {
+        if ($declared->type !== $this->type) {
+            return false;
+        }
+
+        // a getter reads any setting of its type
+        if (null === $this->format) {
+            return true;
+        }
+
+        // a format reads only a setting declared with a format it accepts
+        if (null === $declared->format) {
+            return false;
+        }
+
+        return $this->format->accepts($declared->format);
+    }
+
+    /**
      * An attribute of the setting, e.g. one of the project; null if it is not described or has none.
      *
      * @template T of object

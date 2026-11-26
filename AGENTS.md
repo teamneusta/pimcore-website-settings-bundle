@@ -10,8 +10,8 @@ in code, comments, documentation, commit messages or pull requests.
 
 It gives Pimcore's website settings types, documentation and checks: a typed reader, an attribute that describes
 each setting on a project's own enum, a chain of reader decorators (getter verification, environment restriction,
-events), an audit of the stored settings that also validates them on save, a documentation page in the Pimcore backend
-and helpers to add website settings in migrations.
+events), an audit of the stored settings that also validates them on save, a documentation page in the Pimcore backend,
+helpers to add website settings in migrations and a PHPStan extension that checks the reads while analysing.
 
 ## Supported versions
 
@@ -24,6 +24,8 @@ PHP 8.3 to 8.5, Pimcore 11.5, 12.3 and 2026, Symfony 6.4 and 7.4, see `composer.
 - Version differences are handled at container build time.
 - The Admin UI Classic integration is optional: it is only registered if `PimcoreAdminBundle` is installed
   (it is not installable with Pimcore 2026).
+- The PHPStan extension (`src/PHPStan/`, `extension.neon`) is only loaded by PHPStan 2, which is no runtime
+  dependency; nothing else may use its classes. Its rules reuse the runtime checks (e.g. `ReadContext::fits()`).
 
 ## Commands
 

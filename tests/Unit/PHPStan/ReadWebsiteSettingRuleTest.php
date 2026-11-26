@@ -1,0 +1,46 @@
+<?php declare(strict_types=1);
+
+namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\PHPStan;
+
+use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\DescribedSettings;
+use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ReadWebsiteSettingRule;
+use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
+use PHPStan\Rules\Rule;
+use PHPStan\Testing\RuleTestCase;
+use PHPUnit\Framework\Attributes\Test;
+
+/**
+ * @extends RuleTestCase<ReadWebsiteSettingRule>
+ */
+final class ReadWebsiteSettingRuleTest extends RuleTestCase
+{
+    private const string FORMAT = 'Neusta\Pimcore\WebsiteSettingsBundle\Format\\';
+
+    #[\Override]
+    protected function getRule(): Rule
+    {
+        return new ReadWebsiteSettingRule(new DescribedSettings([ShopSetting::class]));
+    }
+
+    #[Test]
+    public function it_reports_the_reads_that_do_not_fit_the_description(): void
+    {
+        $this->analyse([__DIR__ . '/../../Fixtures/PHPStan/reads.php'], [
+            ['getBool() cannot read the website setting "max_items", which is declared as type "text" with the format "' . self::FORMAT . 'IntValue".', 38],
+            ['getBool() cannot read the website setting "max_items", which is declared as type "text" with the format "' . self::FORMAT . 'IntValue".', 39],
+            ['getDocument() cannot read the website setting "shop_name", which is declared as type "text".', 40],
+            ['get() with the format "' . self::FORMAT . 'DateValue" cannot read the website setting "max_items", which is declared as type "text" with the format "' . self::FORMAT . 'IntValue".', 41],
+            ['get() with the format "' . self::FORMAT . 'IntValue" cannot read the website setting "shop_name", which is declared as type "text".', 42],
+            ['get() cannot read the website setting "shop_name" with a format, it is declared as type "text" without one.', 43],
+            ['get() with the format "' . self::FORMAT . 'ObjectOf" cannot read the website setting "max_items", which is declared as type "text" with the format "' . self::FORMAT . 'IntValue".', 44],
+            ['Reads the deprecated website setting "legacy_teaser": Use the teaser of the category instead.', 47],
+            ['Website setting names must be strings, but "Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\IntBackedSetting" is backed by int.', 50],
+        ]);
+    }
+
+    #[\Override]
+    public static function getAdditionalConfigFiles(): array
+    {
+        return [__DIR__ . '/../../../extension.neon'];
+    }
+}
