@@ -7,9 +7,10 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Format\ValueFormat;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\Setting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadContext;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadsWebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\WebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\SettingName;
-use Neusta\Pimcore\WebsiteSettingsBundle\Type;
+use Neusta\Pimcore\WebsiteSettingsBundle\Type as SettingType;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -22,10 +23,11 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
+use PHPStan\Type\Type;
 
 /**
- * Checks the reads of a {@see WebsiteSettingReader} against the description of the setting,
- * as the getter verification and the deprecations do at runtime.
+ * Checks the reads of a {@see WebsiteSettingReader}, and of methods marked with {@see ReadsWebsiteSetting},
+ * against the description of the setting, as the getter verification and the deprecations do at runtime.
  *
  * @implements Rule<MethodCall>
  *
@@ -34,11 +36,11 @@ use PHPStan\Type\ObjectType;
 final readonly class ReadWebsiteSettingRule implements Rule
 {
     private const array GETTERS = [
-        'getBool' => Type::Bool,
-        'getString' => Type::Text,
-        'getAsset' => Type::Asset,
-        'getDocument' => Type::Document,
-        'getObject' => Type::Object,
+        'getBool' => SettingType::Bool,
+        'getString' => SettingType::Text,
+        'getAsset' => SettingType::Asset,
+        'getDocument' => SettingType::Document,
+        'getObject' => SettingType::Object,
         'get' => null,
     ];
 
@@ -60,16 +62,21 @@ final readonly class ReadWebsiteSettingRule implements Rule
             return [];
         }
 
-        $getter = $node->name->toString();
-        if (!\array_key_exists($getter, self::GETTERS)) {
-            return [];
+        $method = $node->name->toString();
+        $callee = $scope->getType($node->var);
+
+        if (self::isGetterOfTheBundle($method, $callee)) {
+            $attribute = null;
+            $nameArgument = self::argument($node, 0, 'name');
+        } else {
+            if (null === $attribute = $this->settings->readsWebsiteSetting($callee->getObjectClassNames(), $method)) {
+                return [];
+            }
+
+            $nameArgument = self::argument($node, 0, self::firstParameterName($scope, $callee, $method));
         }
 
-        if (!(new ObjectType(WebsiteSettingReader::class))->isSuperTypeOf($scope->getType($node->var))->yes()) {
-            return [];
-        }
-
-        if (null === $name = $this->name($node, $scope)) {
+        if (null === $name = $this->name($nameArgument, $scope)) {
             return [];
         }
 
@@ -94,19 +101,36 @@ final readonly class ReadWebsiteSettingRule implements Rule
                 ->build();
         }
 
-        if (null !== $mismatch = $this->mismatch($node, $scope, $getter, $setting, $declared)) {
+        if (null !== $mismatch = $this->mismatch($node, $scope, $method, $attribute, $setting, $declared)) {
             $errors[] = $mismatch;
         }
 
         return $errors;
     }
 
-    /**
-     * The name the call reads, if it is a single string or enum case.
-     */
-    private function name(MethodCall $call, Scope $scope): string|\BackedEnum|null
+    private static function isGetterOfTheBundle(string $method, Type $callee): bool
     {
-        if (null === $argument = self::argument($call, 0, 'name')) {
+        return \array_key_exists($method, self::GETTERS)
+            && (new ObjectType(WebsiteSettingReader::class))->isSuperTypeOf($callee)->yes();
+    }
+
+    private static function firstParameterName(Scope $scope, Type $callee, string $method): ?string
+    {
+        foreach ($scope->getMethodReflection($callee, $method)?->getVariants() ?? [] as $variant) {
+            foreach ($variant->getParameters() as $parameter) {
+                return $parameter->getName();
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The name the argument reads, if it is a single string or enum case.
+     */
+    private function name(?Arg $argument, Scope $scope): string|\BackedEnum|null
+    {
+        if (null === $argument) {
             return null;
         }
 
@@ -125,9 +149,11 @@ final readonly class ReadWebsiteSettingRule implements Rule
         return null;
     }
 
-    private function mismatch(MethodCall $call, Scope $scope, string $getter, DescribedWebsiteSetting $setting, Setting $declared): ?IdentifierRuleError
+    private function mismatch(MethodCall $call, Scope $scope, string $getter, ?ReadsWebsiteSetting $attribute, DescribedWebsiteSetting $setting, Setting $declared): ?IdentifierRuleError
     {
-        $context = $this->context($call, $scope, $getter, $setting);
+        $context = null === $attribute
+            ? $this->context($call, $scope, $getter, $setting)
+            : new ReadContext(SettingName::resolve($setting), $getter, $attribute->type, $attribute->format, $setting);
 
         if (null === $context) {
             // without the format, only a declaration without one is known not to fit get()
@@ -203,7 +229,7 @@ final readonly class ReadWebsiteSettingRule implements Rule
         return $this->settings->format($scope->resolveName($expression->class), $arguments);
     }
 
-    private static function argument(MethodCall $call, int $position, string $name): ?Arg
+    private static function argument(MethodCall $call, int $position, ?string $name): ?Arg
     {
         foreach ($call->getArgs() as $index => $argument) {
             if ($argument->unpack) {

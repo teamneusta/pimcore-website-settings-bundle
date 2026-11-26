@@ -474,6 +474,28 @@ A format given to `get()` is checked if it is created right there with constant 
 for any other format, only a setting declared without a format is reported. To do so, the extension loads the enums of
 your project and creates the formats while analysing, as the bundle does when the container is built.
 
+A project with its own reader, e.g. with getters of its own or another parameter for the language, marks its methods
+with `#[Reader\ReadsWebsiteSetting]`, giving the type or the format a method reads. The extension then checks their
+calls like those of the getters, taking the name from the first argument:
+
+```php
+use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadsWebsiteSetting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Type;
+
+interface ShopSettingReader
+{
+    #[ReadsWebsiteSetting(Type::Bool)]
+    public function isEnabled(ShopSetting $setting, ?Locale $locale = null): ?bool;
+
+    #[ReadsWebsiteSetting(format: new IntValue())]
+    public function getInt(ShopSetting $setting, ?Locale $locale = null): ?int;
+}
+```
+
+The attribute only informs the static analysis; implement the methods with the `WebsiteSettingReader`, so its checks
+and events apply at runtime as well.
+
 So that nobody reads or saves website settings past the bundle by accident, the extension also reports the use of
 Pimcore's API for them: `Config::getWebsiteConfig()`, `Config::getWebsiteConfigValue()`, `WebsiteSetting::getByName()`
 and `getById()`, and `save()` and `delete()` of a `WebsiteSetting`. It is off by default, since it reports all existing

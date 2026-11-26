@@ -5,6 +5,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\PHPStan;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\ValueFormat;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadsWebsiteSetting;
 
 /**
  * Loads the described settings and formats at analysis time, from the classes of the project.
@@ -71,6 +72,48 @@ final class DescribedSettings
             return new $class(...$arguments);
         } catch (\Throwable) {
             return null;
+        }
+    }
+
+    /**
+     * The #[ReadsWebsiteSetting] of a method of one of the classes, also declared on a parent or an interface;
+     * null if there is none (or it is invalid).
+     *
+     * @param list<string> $classes
+     */
+    public function readsWebsiteSetting(array $classes, string $method): ?ReadsWebsiteSetting
+    {
+        foreach ($classes as $class) {
+            foreach (self::withAncestors($class) as $candidate) {
+                if (!method_exists($candidate, $method)) {
+                    continue;
+                }
+
+                $attributes = (new \ReflectionMethod($candidate, $method))->getAttributes(ReadsWebsiteSetting::class);
+                if ([] === $attributes) {
+                    continue;
+                }
+
+                try {
+                    return $attributes[0]->newInstance();
+                } catch (\Throwable) {
+                    return null;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<string> the class, its parents and its interfaces
+     */
+    private static function withAncestors(string $class): array
+    {
+        try {
+            return [$class, ...array_values(class_parents($class) ?: []), ...array_values(class_implements($class) ?: [])];
+        } catch (\Throwable) {
+            return [];
         }
     }
 

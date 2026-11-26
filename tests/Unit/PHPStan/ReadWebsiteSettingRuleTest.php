@@ -38,6 +38,17 @@ final class ReadWebsiteSettingRuleTest extends RuleTestCase
         ]);
     }
 
+    #[Test]
+    public function it_reports_the_reads_of_methods_marked_as_reads(): void
+    {
+        $this->analyse([__DIR__ . '/../../Fixtures/PHPStan/own-reader.php'], [
+            ['isEnabled() cannot read the website setting "shop_name", which is declared as type "text".', 19],
+            ['getInt() with the format "' . self::FORMAT . 'IntValue" cannot read the website setting "shop_name", which is declared as type "text".', 20],
+            ['getInt() with the format "' . self::FORMAT . 'IntValue" cannot read the website setting "maintenance_mode", which is declared as type "bool".', 21],
+            ['getTypedDocument() cannot read the website setting "product_folder", which is declared as type "object" with the format "' . self::FORMAT . 'ObjectOf".', 22],
+        ]);
+    }
+
     #[\Override]
     public static function getAdditionalConfigFiles(): array
     {
