@@ -111,10 +111,12 @@ $this->websiteSettings->get('max_items', new IntValue(), siteId: 3);
 
 - **Without `$siteId` and `$fallbackLanguage`**, the setting is read from Pimcore's cached website config of the
   current site (`Pimcore\Config::getWebsiteConfigValue()`), including Pimcore's handling of the edit mode.
-  This is fast, but Pimcore's cache stores an unset `text` as `""` and an unset `bool` as `false`,
-  and drops element settings whose element no longer exists.
 - **As soon as either is given**, the setting is looked up directly and uncached (`WebsiteSetting::getByName()`),
-  so another site's settings or a fallback language can be read. Here, an unset `text` is `null`.
+  so another site's settings or a fallback language can be read.
+
+> [!NOTE]
+> The cached path is fast, but Pimcore's cache stores an unset `text` as `""` and an unset `bool` as `false`,
+> and drops element settings whose element no longer exists. The direct path returns `null` for them.
 
 ## Writing website settings
 
@@ -275,6 +277,10 @@ neusta_pimcore_website_settings:
     events: true
 ```
 
+> [!TIP]
+> The getter verification runs in debug mode only, so a wrong getter fails in development and tests,
+> but not in production.
+
 The event carries the value after the environment restriction, along with a `ReadContext` (name, getter, format,
 language, site and the described setting):
 
@@ -342,8 +348,11 @@ The page needs the assets of the bundle (`bin/console assets:install`) and reads
 `/admin/neusta/website-settings/docs`. Pimcore loads its route automatically from `config/pimcore/routing.php`;
 below `/admin`, it is within the firewall of the Admin UI Classic.
 
-The endpoint requires a backend user with the permission `website_settings`. Pimcore 2026 has no Admin UI Classic:
-the endpoint stays inaccessible there until the bundle supports Pimcore Studio.
+The endpoint requires a backend user with the permission `website_settings`.
+
+> [!IMPORTANT]
+> Pimcore 2026 has no Admin UI Classic: there is no documentation page there, and the endpoint stays inaccessible
+> until the bundle supports Pimcore Studio.
 
 The format is shown with its arguments, e.g. `ObjectOf(Folder)` or `DateValue("d.m.Y")`; for your own formats,
 the scalar properties are shown. A `TranslatableMessage` without text in the editor's language is reported
@@ -386,6 +395,10 @@ For other cases, e.g. deleting settings or mixing them with other changes, use t
 and `deleteWebsiteSetting($name, language:, siteId:)`. Outside of migrations, use the `WebsiteSettingWriter`; where there
 is no container, create `PimcoreWebsiteSettingWriter` and `PimcoreWebsiteSettingReader` (which reads without the
 decorators of the reader service).
+
+> [!CAUTION]
+> `deleteWebsiteSetting()` deletes the setting whatever its value, also one an editor changed.
+> Only `down()` of `AddWebsiteSettingsMigration` keeps changed values.
 
 ## Contribution
 
