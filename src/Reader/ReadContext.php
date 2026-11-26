@@ -38,4 +38,18 @@ final readonly class ReadContext
     {
         return $this->setting?->metadata();
     }
+
+    /**
+     * An attribute of the setting, e.g. one of the project; null if it is not described or has none.
+     *
+     * @template T of object
+     *
+     * @param class-string<T> $class
+     *
+     * @return T|null
+     */
+    public function attribute(string $class): ?object
+    {
+        return $this->setting?->attribute($class);
+    }
 }

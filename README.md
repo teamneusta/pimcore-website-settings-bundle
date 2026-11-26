@@ -250,7 +250,7 @@ enum WebsiteSetting: string implements DescribedWebsiteSetting
 }
 
 // in a listener of the WebsiteSettingReadEvent
-if ($event->context->setting?->attribute(WithoutCacheTag::class)) {
+if ($event->context->attribute(WithoutCacheTag::class)) {
     return;
 }
 ```

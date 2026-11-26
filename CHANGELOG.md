@@ -16,6 +16,7 @@
   with the output formats `table`, `json`, `gitlab` and `github`
 - Add the documentation of the website settings in the Admin UI Classic, fed by a JSON endpoint
 - Add `default` and `deprecated` to `#[Setting]`, and `attribute()` to read attributes of the project on a case
+  and in the `ReadContext`
 - Add `Test\InMemoryWebsiteSettingReader` and `Test\WebsiteSettingAssertions` for the tests of projects
 - Add `AddWebsiteSettingsMigration` and `MigratesWebsiteSettings` to add and delete website settings in Doctrine migrations
 - Reject saving a described setting with an invalid value, in the backend and in code (`validate_on_save`)
