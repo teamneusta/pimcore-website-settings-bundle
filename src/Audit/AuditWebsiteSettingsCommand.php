@@ -35,7 +35,7 @@ final class AuditWebsiteSettingsCommand extends Command
     {
         $this->addOption('errors-only', null, InputOption::VALUE_NONE, 'Do not show warnings');
         $this->addOption('format', null, InputOption::VALUE_REQUIRED, \sprintf('The output format: "%s"', implode('", "', self::FORMATS)), 'table', self::FORMATS);
-        $this->addOption('base-path', null, InputOption::VALUE_REQUIRED, 'The directory the paths of the gitlab and github formats are relative to (default: the root of the Git repository)');
+        $this->addOption('base-path', null, InputOption::VALUE_REQUIRED, 'The directory the paths of the GitLab and GitHub formats are relative to (default: the root of the Git repository)');
     }
 
     #[\Override]
