@@ -116,6 +116,20 @@ final class WebsiteSettingRepositoryTest extends KernelTestCase
         self::assertNull($this->reader->getBool('active', siteId: 0));
     }
 
+    /**
+     * Regression test: Pimcore caches which row a name, site and language resolved to, also after a fallback.
+     */
+    #[Test]
+    public function a_direct_read_reflects_a_more_specific_setting_saved_after_a_fallback(): void
+    {
+        $this->save('fallback', Data::text('global-value'));
+        self::assertSame('global-value', $this->reader->getString('fallback', siteId: 5));
+
+        $this->save('fallback', Data::text('site-value'), siteId: 5);
+
+        self::assertSame('site-value', $this->reader->getString('fallback', siteId: 5));
+    }
+
     #[Test]
     public function getString_reads_a_language_with_a_fallback(): void
     {

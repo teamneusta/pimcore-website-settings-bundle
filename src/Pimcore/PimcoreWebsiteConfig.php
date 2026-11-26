@@ -4,6 +4,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Pimcore;
 
 use Pimcore\Cache\RuntimeCache;
 use Pimcore\Config;
+use Pimcore\Model\WebsiteSetting;
 
 /**
  * @internal
@@ -17,8 +18,8 @@ final class PimcoreWebsiteConfig implements WebsiteConfig
     }
 
     /**
-     * Clears the website config (one key per language, sharing a prefix) and
-     * the per-id cache of `WebsiteSetting::getById()`, used by `getByName()`.
+     * Clears the website config (one key per language, sharing a prefix), the per-id cache
+     * of `WebsiteSetting::getById()` and the name cache of `getByName()`.
      */
     #[\Override]
     public function clearRuntimeCache(): void
@@ -36,6 +37,11 @@ final class PimcoreWebsiteConfig implements WebsiteConfig
 
         foreach ($keysToRemove as $key) {
             $runtimeCache->offsetUnset($key);
+        }
+
+        // Pimcore has no API for this cache, which keeps the row a name resolved to (also after a fallback)
+        if (property_exists(WebsiteSetting::class, 'nameIdMappingCache')) {
+            (new \ReflectionProperty(WebsiteSetting::class, 'nameIdMappingCache'))->setValue(null, []);
         }
     }
 }

@@ -139,9 +139,6 @@ Site and language of the `Identifier` are matched exactly: saving a site-specifi
 one, even though reading falls back from one to the other.
 
 Saving and deleting clear Pimcore's runtime caches, so a read within the same request sees the change.
-One gap remains on the direct path: Pimcore caches which row a name, site and language resolved to.
-If a direct read fell back to the global row before a more specific row is saved in the same request,
-a later direct read for that site and language still returns the global row.
 
 ## Describing website settings
 
