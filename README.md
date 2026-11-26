@@ -301,18 +301,12 @@ With the Admin UI Classic (Pimcore 11 and 12), editors with the permission `webs
 type and format, whether it is required, localized or site-specific, its environments, the stored languages and
 sites, the description in the editor's language and the findings of the audit, grouped by `group`.
 
-The page reads a JSON endpoint; import its route within the admin firewall:
+The page needs the assets of the bundle (`bin/console assets:install`) and reads a JSON endpoint at
+`/admin/website-settings/docs`. Pimcore loads its route automatically from `config/pimcore/routing.php`;
+below `/admin`, it is within the firewall of the Admin UI Classic.
 
-```yaml
-# config/routes/neusta_pimcore_website_settings.yaml
-neusta_pimcore_website_settings:
-    resource: '@NeustaPimcoreWebsiteSettingsBundle/config/routes.php'
-    prefix: /admin
-```
-
-Then install the assets (`bin/console assets:install`). The endpoint requires a backend user with the permission
-`website_settings` and answers 403 otherwise. Pimcore 2026 has no Admin UI Classic: the endpoint stays inaccessible
-there until the bundle supports Pimcore Studio.
+The endpoint requires a backend user with the permission `website_settings`. Pimcore 2026 has no Admin UI Classic:
+the endpoint stays inaccessible there until the bundle supports Pimcore Studio.
 
 The format is shown with its arguments, e.g. `ObjectOf(Folder)` or `DateValue("d.m.Y")`; for your own formats,
 the scalar properties are shown. A `TranslatableMessage` without text in the editor's language is reported

@@ -54,7 +54,7 @@ return static function (ContainerConfigurator $configurator): void {
         ->arg('$storedSettings', service('.neusta_pimcore_website_settings.stored_settings'))
         ->arg('$translator', service('translator'));
 
-    // the route is in config/routes.php
+    // the route is in config/pimcore/routing.php
     $services->set('.neusta_pimcore_website_settings.controller.docs', WebsiteSettingDocsController::class)
         ->arg('$docs', service('.neusta_pimcore_website_settings.docs'))
         ->arg('$userResolver', service(TokenStorageUserResolver::class))

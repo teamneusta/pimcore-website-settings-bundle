@@ -1,0 +1,3 @@
+# as in a Pimcore project: Pimcore's routes, which also load the routes of the bundles (config/pimcore/routing.php)
+_pimcore:
+  resource: '@PimcoreCoreBundle/config/routing.yaml'
