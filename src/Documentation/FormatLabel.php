@@ -27,24 +27,17 @@ final class FormatLabel
             }
         }
 
-        return self::shortName($format::class) . ([] === $arguments ? '' : '(' . implode(', ', $arguments) . ')');
+        return (new \ReflectionClass($format))->getShortName() . ([] === $arguments ? '' : '(' . implode(', ', $arguments) . ')');
     }
 
     private static function argument(mixed $value): ?string
     {
         return match (true) {
-            \is_string($value) && str_contains($value, '\\') && class_exists($value) => self::shortName($value),
+            \is_string($value) && str_contains($value, '\\') && class_exists($value) => (new \ReflectionClass($value))->getShortName(),
             \is_string($value) => '"' . $value . '"',
             \is_bool($value) => $value ? 'true' : 'false',
             \is_int($value), \is_float($value) => (string) $value,
             default => null,
         };
-    }
-
-    private static function shortName(string $class): string
-    {
-        $position = strrpos($class, '\\');
-
-        return false === $position ? $class : substr($class, $position + 1);
     }
 }
