@@ -9,3 +9,5 @@
 - Add the `#[Setting]` attribute, `DescribedWebsiteSetting` with `DescribedByAttribute` and `LocalizedText`
   to describe the website settings of a project
 - Add the `SettingCatalog` of the enums configured in `enums`, validated when the container is built
+- Add the decorators of the reader: getter verification (`verify_getters`), the `WebsiteSettingReadEvent` (`events`)
+  and the environment restriction (`restrict_environments`), and `AbstractWebsiteSettingReaderDecorator` for your own

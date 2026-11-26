@@ -19,10 +19,22 @@ final class NeustaPimcoreWebsiteSettingsExtension extends ConfigurableExtension
     #[\Override]
     protected function loadInternal(array $mergedConfig, ContainerBuilder $container): void
     {
-        /** @var array{enums: list<string>, environments: list<string>} $mergedConfig */
+        /** @var array{enums: list<string>, environments: list<string>, verify_getters: bool|null, restrict_environments: bool, events: bool} $mergedConfig */
         $loader = new PhpFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/config'));
 
         $loader->load('services.php');
+
+        if ($mergedConfig['restrict_environments']) {
+            $loader->load('services_restrict_environments.php');
+        }
+
+        if ($mergedConfig['events']) {
+            $loader->load('services_events.php');
+        }
+
+        if ($mergedConfig['verify_getters'] ?? $container->getParameter('kernel.debug')) {
+            $loader->load('services_verify_getters.php');
+        }
 
         $container->getDefinition('neusta_pimcore_website_settings.catalog')
             ->setArgument('$enums', $mergedConfig['enums']);

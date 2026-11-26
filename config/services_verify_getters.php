@@ -1,0 +1,16 @@
+<?php declare(strict_types=1);
+
+use Neusta\Pimcore\WebsiteSettingsBundle\Decorator\GetterVerifyingWebsiteSettingReader;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+
+return static function (ContainerConfigurator $configurator): void {
+    $services = $configurator->services();
+
+    // the outermost decorator, so a wrong call fails before anything is read
+    $services->set('.neusta_pimcore_website_settings.reader.verify_getters', GetterVerifyingWebsiteSettingReader::class)
+        ->decorate('neusta_pimcore_website_settings.reader', priority: 0)
+        ->arg('$inner', service('.inner'))
+        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'));
+};

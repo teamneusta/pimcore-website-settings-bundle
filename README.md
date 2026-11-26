@@ -222,6 +222,57 @@ a name must not be used twice and the environments must be listed in `environmen
 `Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog` (service id `neusta_pimcore_website_settings.catalog`) gives
 access to the described settings: `all()` returns every case, `find()` looks up the case of a name.
 
+## Checks and events
+
+The reader is decorated with the following decorators, from the outside in. They use the description of a setting,
+whether it is read with an enum case or by its name; settings without a description pass unchanged.
+
+| Decorator                | Configuration                    | Does                                                                                      |
+|--------------------------|----------------------------------|-------------------------------------------------------------------------------------------|
+| Getter verification      | `verify_getters` (`kernel.debug`) | Throws `Exception\GetterMismatch` if a setting is read with a getter or format that does not fit its declaration, even if it does not exist. |
+| Event                    | `events` (`true`)                | Dispatches a `Event\WebsiteSettingReadEvent` with every value read, if anyone listens.   |
+| Environment restriction  | `restrict_environments` (`true`) | Returns `null` for a setting outside of its `environments` and logs a warning once if a value would have taken effect. |
+
+A getter fits a declaration of its type. A format given to `get()` fits only a declared format it accepts
+(see `ValueFormat::accepts()`): `FloatValue` reads a setting declared as `IntValue`, `ObjectOf(DataObject::class)`
+one declared as `ObjectOf(Folder::class)`, but no format reads a setting declared without one.
+
+```yaml
+neusta_pimcore_website_settings:
+    verify_getters: true # default: %kernel.debug%
+    restrict_environments: true
+    events: true
+```
+
+The event carries the value after the environment restriction, along with a `ReadContext` (name, getter, format,
+language, site and the described setting):
+
+```php
+use Neusta\Pimcore\WebsiteSettingsBundle\Event\WebsiteSettingReadEvent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final class TagWebsiteSettingsListener
+{
+    public function __invoke(WebsiteSettingReadEvent $event): void
+    {
+        // e.g. tag the response with $event->context->name for the HTTP cache
+    }
+}
+```
+
+Your own decorator extends `AbstractWebsiteSettingReaderDecorator` and overrides `beforeRead()` to check a call
+or `afterRead()` to observe or replace a value. Register it to decorate `neusta_pimcore_website_settings.reader`
+with the inner reader and the catalog as arguments:
+
+```yaml
+services:
+    App\WebsiteSetting\LoggingWebsiteSettingReader:
+        decorates: neusta_pimcore_website_settings.reader
+        decoration_priority: 5 # above 20: inside the environment restriction, below 0: outside the getter verification
+        arguments: ['@.inner', '@neusta_pimcore_website_settings.catalog']
+```
+
 ## Contribution
 
 Feel free to open issues for any bug, feature request, or other ideas.

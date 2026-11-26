@@ -27,6 +27,18 @@ final class Configuration implements ConfigurationInterface
                     ->example(['dev', 'test', 'prod'])
                     ->scalarPrototype()->cannotBeEmpty()->end()
                 ->end()
+                ->booleanNode('verify_getters')
+                    ->info('Fails if a described setting is read with a getter or format that does not fit it; defaults to kernel.debug.')
+                    ->defaultNull()
+                ->end()
+                ->booleanNode('restrict_environments')
+                    ->info('Ignores a described setting outside of its environments.')
+                    ->defaultTrue()
+                ->end()
+                ->booleanNode('events')
+                    ->info('Dispatches a WebsiteSettingReadEvent with every value read.')
+                    ->defaultTrue()
+                ->end()
             ->end();
 
         return $treeBuilder;
