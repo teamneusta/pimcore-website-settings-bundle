@@ -1,0 +1,9 @@
+services:
+  # the bundle keeps its services private, the integration tests fetch them through these aliases
+  test.website_setting_reader:
+    alias: Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingReader
+    public: true
+
+  test.website_setting_write_repository:
+    alias: Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriteRepository
+    public: true

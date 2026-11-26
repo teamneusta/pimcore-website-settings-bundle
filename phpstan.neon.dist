@@ -19,3 +19,9 @@ parameters:
 
 	reportIgnoresWithoutComments: true
 	checkMissingOverrideMethodAttribute: true
+
+	ignoreErrors:
+		# the service definitions wire the internal classes
+		-
+			identifier: classConstant.internalClass
+			path: config/*
