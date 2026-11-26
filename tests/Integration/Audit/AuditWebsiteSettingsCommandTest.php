@@ -81,6 +81,60 @@ final class AuditWebsiteSettingsCommandTest extends KernelTestCase
         self::assertStringContainsString('No errors found (0 warning(s)).', $tester->getDisplay());
     }
 
+    #[Test]
+    public function it_reports_as_json(): void
+    {
+        self::saveValidSettings();
+        self::save(ShopSetting::MaxItems, Data::text('many'));
+
+        $tester = $this->execute(['--format' => 'json']);
+
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertSame(
+            [['severity' => 'error', 'setting' => 'max_items', 'message' => 'Has an invalid value: Expected an integer.']],
+            json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR),
+        );
+    }
+
+    #[Test]
+    public function it_reports_as_gitlab_code_quality_report(): void
+    {
+        self::saveValidSettings();
+        self::save(ShopSetting::MaxItems, Data::text('many'));
+
+        $issues = json_decode($this->execute(['--format' => 'gitlab'])->getDisplay(), true, flags: \JSON_THROW_ON_ERROR);
+
+        self::assertIsArray($issues);
+        self::assertCount(1, $issues);
+        self::assertIsArray($issues[0]);
+        self::assertSame('Website setting "max_items": Has an invalid value: Expected an integer.', $issues[0]['description']);
+        self::assertSame('major', $issues[0]['severity']);
+        self::assertIsArray($issues[0]['location']);
+        self::assertIsString($issues[0]['location']['path']);
+        self::assertStringEndsWith('tests/Fixtures/Catalog/ShopSetting.php', $issues[0]['location']['path']);
+    }
+
+    #[Test]
+    public function it_reports_as_github_annotations(): void
+    {
+        self::saveValidSettings();
+        self::save('unknown', Data::text('foo'));
+
+        $tester = $this->execute(['--format' => 'github']);
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode());
+        self::assertMatchesRegularExpression(
+            '~^::warning file=.*tests/Fixtures/Catalog/ShopSetting.php,line=1,col=0::Website setting "unknown": Is stored, but not described.$~',
+            trim($tester->getDisplay()),
+        );
+    }
+
+    #[Test]
+    public function it_rejects_an_unknown_format(): void
+    {
+        self::assertSame(Command::INVALID, $this->execute(['--format' => 'xml'])->getStatusCode());
+    }
+
     private static function saveValidSettings(): void
     {
         $folder = new DataObject\Folder();

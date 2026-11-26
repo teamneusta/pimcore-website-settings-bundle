@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\AuditWebsiteSettingsCommand;
+use Neusta\Pimcore\WebsiteSettingsBundle\Audit\FindingLocator;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\PimcoreStoredSettings;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocs;
@@ -17,6 +18,7 @@ use Pimcore\Security\User\TokenStorageUserResolver;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\abstract_arg;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
@@ -59,6 +61,9 @@ return static function (ContainerConfigurator $configurator): void {
 
     $services->set('.neusta_pimcore_website_settings.command.audit', AuditWebsiteSettingsCommand::class)
         ->arg('$auditor', service('neusta_pimcore_website_settings.auditor'))
+        ->arg('$locator', inline_service(FindingLocator::class)
+            ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'))
+            ->arg('$projectDir', param('kernel.project_dir')))
         ->tag('console.command', ['command' => AuditWebsiteSettingsCommand::NAME]);
 
     $services->set('.neusta_pimcore_website_settings.docs', WebsiteSettingDocs::class)

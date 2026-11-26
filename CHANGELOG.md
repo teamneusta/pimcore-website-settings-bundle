@@ -12,7 +12,8 @@
 - Add the `SettingCatalog` of the enums configured in `enums`, validated when the container is built
 - Add the decorators of the reader: getter verification (`verify_getters`), the `WebsiteSettingReadEvent` (`events`)
   and the environment restriction (`restrict_environments`), and `AbstractWebsiteSettingReaderDecorator` for your own
-- Add the `WebsiteSettingAuditor` and the command `neusta:website-settings:audit` to check the stored settings
+- Add the `WebsiteSettingAuditor` and the command `neusta:website-settings:audit` to check the stored settings,
+  with the output formats `table`, `json`, `gitlab` and `github`
 - Add the documentation of the website settings in the Admin UI Classic, fed by a JSON endpoint
 - Add `default` and `deprecated` to `#[Setting]`, and `attribute()` to read attributes of the project on a case
 - Add `Test\InMemoryWebsiteSettingReader` and `Test\WebsiteSettingAssertions` for the tests of projects

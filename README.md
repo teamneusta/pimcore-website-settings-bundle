@@ -335,6 +335,28 @@ e.g. in a deployment or a scheduled check against the production data. Run it in
 | warning  | A site-specific setting has values for sites only, so other sites get none.                               |
 | warning  | A stored setting is not described.                                                                        |
 
+For CI, `--format` writes the findings as `json`, as a code quality report for GitLab (`gitlab`), or as annotations
+for GitHub Actions (`github`); `table` is the default. The findings of described settings point to their case in the
+enum, the others to the first enum. Their paths are relative to the root of the Git repository, as GitLab and GitHub
+expect them, also if the project lives in a subdirectory; pass `--base-path` for another base.
+The command fails on errors in every format.
+
+```yaml
+# .gitlab-ci.yml
+website-settings:audit:
+    script:
+        - bin/console neusta:website-settings:audit --format=gitlab > gl-code-quality-report.json
+    artifacts:
+        when: always
+        reports:
+            codequality: gl-code-quality-report.json
+```
+
+```yaml
+# a step of a GitHub Actions workflow
+- run: bin/console neusta:website-settings:audit --format=github
+```
+
 Like Pimcore, the audit lets a value for all languages cover every language, and a global value every site.
 The findings are also available as objects from `Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor`
 (service id `neusta_pimcore_website_settings.auditor`).
