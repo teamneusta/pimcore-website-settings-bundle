@@ -57,6 +57,10 @@ final class NeustaPimcoreWebsiteSettingsExtension extends ConfigurableExtension
             $loader->load('services_admin_classic.php');
         }
 
+        if (\is_array($bundles) && isset($bundles['TwigBundle'])) {
+            $loader->load('services_twig.php');
+        }
+
         $container->getDefinition('neusta_pimcore_website_settings.catalog')
             ->setArgument('$enums', $mergedConfig['enums']);
 

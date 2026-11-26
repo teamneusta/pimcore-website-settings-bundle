@@ -121,6 +121,32 @@ $this->websiteSettings->get('max_items', new IntValue(), siteId: 3);
 > The cached path is fast, but Pimcore's cache stores an unset `text` as `""` and an unset `bool` as `false`,
 > and drops element settings whose element no longer exists. The direct path returns `null` for them.
 
+### In templates
+
+The Twig function `website_settings()` reads website settings through the reader service, with all its checks,
+in the language of the current request (Pimcore's `LocaleServiceInterface`) unless you pass one:
+
+```twig
+{{ website_settings().get('max_items') }}
+{{ website_settings().get(enum('App\\WebsiteSetting').ShopName, 'de') }}
+{{ website_settings().get('product_folder', siteId: 3).key }}
+<a href="{{ website_settings().document('imprint').fullPath }}">…</a>
+```
+
+- `get()` reads a described setting as declared: in its format (e.g. an `int` for `IntValue`), or else as its type,
+  with its default. It throws for a setting without description.
+- `bool()`, `string()`, `asset()`, `document()` and `object()` read a setting as the given type, described or not.
+  Their return types are known to the IDE, so prefer them for elements whose methods you call in the template.
+
+> [!TIP]
+> With the Symfony plugin of PhpStorm, `website_settings()` and the return types of its methods are completed,
+> also in chains like `website_settings().document('imprint').fullPath`. A variable assigned with `{% set %}`
+> does not keep the type; declare it with `{# @var imprint \Pimcore\Model\Document #}`.
+
+Unlike Pimcore's `pimcore_website_config()`, the function applies the defaults, the environment restriction and
+the read event. To determine the current language differently, replace the service
+`neusta_pimcore_website_settings.current_language` with an implementation of `Twig\CurrentLanguage`.
+
 ## Writing website settings
 
 Inject `Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSettingWriter` (service id `neusta_pimcore_website_settings.writer`):
