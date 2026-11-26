@@ -28,10 +28,13 @@
     </testsuites>
 
     <!-- fail on deprecations of our code (and of the calls it makes), not on those within the dependencies -->
-    <source ignoreIndirectDeprecations="true">
+    <source ignoreIndirectDeprecations="true" ignoreSuppressionOfDeprecations="true">
         <include>
             <directory>./src/</directory>
         </include>
+        <deprecationTrigger>
+            <function>trigger_deprecation</function>
+        </deprecationTrigger>
     </source>
 
     <coverage includeUncoveredFiles="true"/>
