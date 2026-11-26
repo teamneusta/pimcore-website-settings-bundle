@@ -38,10 +38,21 @@ final readonly class LocalizedText implements TranslatableInterface
     #[\Override]
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
-        $locale = str_replace('-', '_', $locale ?? $translator->getLocale());
+        return $this->find($locale ?? $translator->getLocale()) ?? $this->texts[array_key_first($this->texts)];
+    }
 
-        return $this->texts[$locale]
-            ?? $this->texts[strstr($locale, '_', true) ?: $locale]
-            ?? $this->texts[array_key_first($this->texts)];
+    /**
+     * Whether there is a text for the locale or its language, without falling back to the first text.
+     */
+    public function covers(string $locale): bool
+    {
+        return null !== $this->find($locale);
+    }
+
+    private function find(string $locale): ?string
+    {
+        $locale = str_replace('-', '_', $locale);
+
+        return $this->texts[$locale] ?? $this->texts[strstr($locale, '_', true) ?: $locale] ?? null;
     }
 }

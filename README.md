@@ -298,6 +298,30 @@ Like Pimcore, the audit lets a value for all languages cover every language, and
 The findings are also available as objects from `Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor`
 (service id `neusta_pimcore_website_settings.auditor`).
 
+## Documentation in the Pimcore backend
+
+With the Admin UI Classic (Pimcore 11 and 12), editors with the permission `website_settings` find the entry
+"Website Settings Documentation" in the "Settings" menu, below "Website Settings". It lists every setting with its
+type and format, whether it is required, localized or site-specific, its environments, the stored languages and
+sites, the description in the editor's language and the findings of the audit, grouped by `group`.
+
+The page reads a JSON endpoint; import its route within the admin firewall:
+
+```yaml
+# config/routes/neusta_pimcore_website_settings.yaml
+neusta_pimcore_website_settings:
+    resource: '@NeustaPimcoreWebsiteSettingsBundle/config/routes.php'
+    prefix: /admin
+```
+
+Then install the assets (`bin/console assets:install`). The endpoint requires a backend user with the permission
+`website_settings` and answers 403 otherwise. Pimcore 2026 has no Admin UI Classic: the endpoint stays inaccessible
+there until the bundle supports Pimcore Studio.
+
+The format is shown with its arguments, e.g. `ObjectOf(Folder)` or `DateValue("d.m.Y")`; for your own formats,
+the scalar properties are shown. A `TranslatableMessage` without text in the editor's language is reported
+as a finding.
+
 ## Contribution
 
 Feel free to open issues for any bug, feature request, or other ideas.

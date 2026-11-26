@@ -36,6 +36,12 @@ final class NeustaPimcoreWebsiteSettingsExtension extends ConfigurableExtension
             $loader->load('services_verify_getters.php');
         }
 
+        // the Admin UI Classic is optional, it is not installable with Pimcore 2026
+        $bundles = $container->getParameter('kernel.bundles');
+        if (\is_array($bundles) && isset($bundles['PimcoreAdminBundle'])) {
+            $loader->load('services_admin_classic.php');
+        }
+
         $container->getDefinition('neusta_pimcore_website_settings.catalog')
             ->setArgument('$enums', $mergedConfig['enums']);
 

@@ -12,3 +12,4 @@
 - Add the decorators of the reader: getter verification (`verify_getters`), the `WebsiteSettingReadEvent` (`events`)
   and the environment restriction (`restrict_environments`), and `AbstractWebsiteSettingReaderDecorator` for your own
 - Add the `WebsiteSettingAuditor` and the command `neusta:website-settings:audit` to check the stored settings
+- Add the documentation of the website settings in the Admin UI Classic, fed by a JSON endpoint (`config/routes.php`)

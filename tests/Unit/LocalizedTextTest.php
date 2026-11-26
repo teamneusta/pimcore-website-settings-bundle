@@ -24,6 +24,18 @@ final class LocalizedTextTest extends TestCase
     }
 
     #[Test]
+    public function it_covers_a_locale_with_a_text_for_it_or_its_language(): void
+    {
+        $text = new LocalizedText(en: 'English', de_CH: 'Schweizerdeutsch');
+
+        self::assertTrue($text->covers('en'));
+        self::assertTrue($text->covers('en_GB'));
+        self::assertTrue($text->covers('de-CH'));
+        self::assertFalse($text->covers('de'));
+        self::assertFalse($text->covers('fr'));
+    }
+
+    #[Test]
     public function it_uses_the_locale_of_the_translator_by_default(): void
     {
         self::assertSame('Deutsch', (new LocalizedText(en: 'English', de: 'Deutsch'))->trans(self::translator('de')));

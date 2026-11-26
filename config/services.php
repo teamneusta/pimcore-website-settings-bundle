@@ -3,11 +3,14 @@
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\PimcoreStoredSettings;
 use Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor;
 use Neusta\Pimcore\WebsiteSettingsBundle\Command\AuditWebsiteSettingsCommand;
+use Neusta\Pimcore\WebsiteSettingsBundle\Controller\WebsiteSettingDocsController;
+use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocs;
 use Neusta\Pimcore\WebsiteSettingsBundle\Pimcore\PimcoreWebsiteConfig;
 use Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingRepository;
 use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriteRepository;
+use Pimcore\Security\User\TokenStorageUserResolver;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\abstract_arg;
@@ -44,4 +47,16 @@ return static function (ContainerConfigurator $configurator): void {
     $services->set('.neusta_pimcore_website_settings.command.audit', AuditWebsiteSettingsCommand::class)
         ->arg('$auditor', service('neusta_pimcore_website_settings.auditor'))
         ->tag('console.command', ['command' => AuditWebsiteSettingsCommand::NAME]);
+
+    $services->set('.neusta_pimcore_website_settings.docs', WebsiteSettingDocs::class)
+        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'))
+        ->arg('$auditor', service('neusta_pimcore_website_settings.auditor'))
+        ->arg('$storedSettings', service('.neusta_pimcore_website_settings.stored_settings'))
+        ->arg('$translator', service('translator'));
+
+    // the route is in config/routes.php
+    $services->set('.neusta_pimcore_website_settings.controller.docs', WebsiteSettingDocsController::class)
+        ->arg('$docs', service('.neusta_pimcore_website_settings.docs'))
+        ->arg('$userResolver', service(TokenStorageUserResolver::class))
+        ->tag('controller.service_arguments');
 };
