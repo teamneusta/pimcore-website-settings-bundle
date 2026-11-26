@@ -91,6 +91,24 @@ final class WebsiteSettingRepositoryTest extends KernelTestCase
     }
 
     #[Test]
+    public function isStored_compares_type_and_value_of_exactly_this_setting(): void
+    {
+        $page = $this->createPage('stored');
+        $this->save('flag', Data::bool(true));
+        $this->save('text', Data::text('42'), siteId: 3);
+        $this->save('page', Data::document($page));
+
+        self::assertTrue($this->writer->isStored(new WebsiteSetting(new Identifier('flag', null, null), Data::bool(true))));
+        self::assertTrue($this->writer->isStored(new WebsiteSetting(new Identifier('text', 3, null), Data::text(42))));
+        self::assertTrue($this->writer->isStored(new WebsiteSetting(new Identifier('page', null, null), Data::document($page))));
+
+        self::assertFalse($this->writer->isStored(new WebsiteSetting(new Identifier('flag', null, null), Data::bool(false))));
+        self::assertFalse($this->writer->isStored(new WebsiteSetting(new Identifier('text', null, null), Data::text('42'))));
+        self::assertFalse($this->writer->isStored(new WebsiteSetting(new Identifier('text', 3, null), Data::text('43'))));
+        self::assertFalse($this->writer->isStored(new WebsiteSetting(new Identifier('page', null, null), Data::text((string) $page->getId()))));
+    }
+
+    #[Test]
     public function getBool_returns_null_for_an_unknown_setting(): void
     {
         self::assertNull($this->reader->getBool('does-not-exist'));

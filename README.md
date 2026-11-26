@@ -319,6 +319,42 @@ The format is shown with its arguments, e.g. `ObjectOf(Folder)` or `DateValue("d
 the scalar properties are shown. A `TranslatableMessage` without text in the editor's language is reported
 as a finding.
 
+## Migrations
+
+To add website settings in a Doctrine migration, extend `Migration\AddWebsiteSettingsMigration` and list the values:
+the description, `up()` and `down()` follow from them.
+
+```php
+use Neusta\Pimcore\WebsiteSettingsBundle\Migration\AddWebsiteSettingsMigration;
+use Neusta\Pimcore\WebsiteSettingsBundle\Migration\WebsiteSettingValue;
+
+final class Version20261126000000 extends AddWebsiteSettingsMigration
+{
+    protected function websiteSettings(): iterable
+    {
+        yield new WebsiteSettingValue(WebsiteSetting::MaxItems, 42);
+        yield new WebsiteSettingValue(WebsiteSetting::ShopName, 'Foo Laden', language: 'de');
+        yield new WebsiteSettingValue('legacy_flag', true, siteId: 3);
+    }
+}
+```
+
+```
+Adds the website settings "max_items", "shop_name" (language "de"), "legacy_flag" (site 3).
+```
+
+- The type is taken from the `#[Setting]` of a described setting, or else from the value (`bool`, a scalar for
+  `text`, or the element). Only an empty value of a setting without description needs `type:`.
+- A value that does not fit the type, or that the format of the setting rejects (`ValueFormat::validate()`), throws.
+- `up()` adds a setting only if it is not stored yet for exactly this site and language, so values changed by editors
+  are kept. `down()` deletes only the settings that still have the value of the migration, so it keeps values changed
+  since, and those that were stored with another value before.
+
+For other cases, e.g. deleting settings or mixing them with other changes, use the trait
+`Migration\MigratesWebsiteSettings` in any migration: it offers `addWebsiteSetting($name, $value, language:, siteId:, type:)`
+and `deleteWebsiteSetting($name, language:, siteId:)`. Outside of migrations, use the `WebsiteSettingWriteRepository`;
+where there is no container, `new WebsiteSettingRepository()` reads and writes without the decorators of the reader.
+
 ## Contribution
 
 Feel free to open issues for any bug, feature request, or other ideas.

@@ -10,7 +10,8 @@ in code, comments, documentation, commit messages or pull requests.
 
 It gives Pimcore's website settings types, documentation and checks: a typed reader, an attribute that describes
 each setting on a project's own enum, a chain of reader decorators (getter verification, environment restriction,
-events), an audit of the stored settings and a documentation page in the Pimcore backend.
+events), an audit of the stored settings, a documentation page in the Pimcore backend
+and helpers to add website settings in migrations.
 
 ## Supported versions
 
