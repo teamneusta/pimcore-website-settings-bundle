@@ -7,3 +7,7 @@ services:
   test.website_setting_write_repository:
     alias: Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriteRepository
     public: true
+
+  test.setting_catalog:
+    alias: Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog
+    public: true

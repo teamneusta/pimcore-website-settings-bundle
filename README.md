@@ -143,6 +143,85 @@ One gap remains on the direct path: Pimcore caches which row a name, site and la
 If a direct read fell back to the global row before a more specific row is saved in the same request,
 a later direct read for that site and language still returns the global row.
 
+## Describing website settings
+
+Describe every setting of your project on a string-backed enum. Each case gets a `#[Setting]` attribute,
+the enum implements `DescribedWebsiteSetting` with the trait `DescribedByAttribute`:
+
+```php
+use Neusta\Pimcore\WebsiteSettingsBundle\DescribedByAttribute;
+use Neusta\Pimcore\WebsiteSettingsBundle\DescribedWebsiteSetting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
+use Neusta\Pimcore\WebsiteSettingsBundle\LocalizedText;
+use Neusta\Pimcore\WebsiteSettingsBundle\Setting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Type;
+use Symfony\Component\Translation\TranslatableMessage;
+
+enum SettingGroup
+{
+    case General;
+}
+
+enum WebsiteSetting: string implements DescribedWebsiteSetting
+{
+    use DescribedByAttribute;
+
+    #[Setting(
+        description: 'Shows the maintenance page instead of the shop.',
+        type: Type::Bool,
+        group: SettingGroup::General,
+        environments: ['prod'],
+    )]
+    case MaintenanceMode = 'maintenance_mode';
+
+    #[Setting(
+        description: new LocalizedText(en: 'The name of the shop.', de: 'Der Name des Shops.'),
+        type: Type::Text,
+        localized: true,
+    )]
+    case ShopName = 'shop_name';
+
+    #[Setting(
+        description: new TranslatableMessage('website_settings.max_items', domain: 'admin'),
+        format: new IntValue(),
+        required: true,
+    )]
+    case MaxItems = 'max_items';
+}
+```
+
+| Argument       | Meaning                                                                                       |
+|----------------|-----------------------------------------------------------------------------------------------|
+| `description`  | For editors, who cannot see the code; state the fallback if the setting is missing.           |
+| `type`         | The stored Pimcore type; may be omitted if a `format` is given.                               |
+| `format`       | The `ValueFormat` the setting is read with, see [Formats](#formats).                          |
+| `group`        | Any enum case to group the settings by topic.                                                 |
+| `localized`    | One value per language is expected.                                                           |
+| `siteSpecific` | Values per site are expected.                                                                 |
+| `required`     | A missing or empty value is an error, there is no fallback.                                   |
+| `environments` | The kernel environments the setting may be active in, empty for all.                          |
+
+The description is a plain string, a `LocalizedText` with one text per locale (named arguments, falling back from
+`de_CH` to `de` to the first text), or any other `TranslatableInterface` like Symfony's `TranslatableMessage`.
+
+Then list the enum in the bundle configuration:
+
+```yaml
+# config/packages/neusta_pimcore_website_settings.yaml
+neusta_pimcore_website_settings:
+    enums:
+        - App\WebsiteSetting
+    # optional: validates the environments of the settings against this list
+    environments: [dev, test, prod]
+```
+
+The enums are validated when the container is built (e.g. by `cache:warmup` or `lint:container`): every enum must
+implement `DescribedWebsiteSetting` and be backed by string, every case needs a valid `#[Setting]`,
+a name must not be used twice and the environments must be listed in `environments` (if given).
+
+`Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog` (service id `neusta_pimcore_website_settings.catalog`) gives
+access to the described settings: `all()` returns every case, `find()` looks up the case of a name.
+
 ## Contribution
 
 Feel free to open issues for any bug, feature request, or other ideas.

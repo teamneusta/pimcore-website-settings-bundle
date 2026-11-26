@@ -2,8 +2,10 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle;
 
+use Neusta\Pimcore\WebsiteSettingsBundle\DependencyInjection\CompilerPass\ValidateSettingCatalogPass;
 use Pimcore\Extension\Bundle\AbstractPimcoreBundle;
 use Pimcore\Extension\Bundle\Traits\PackageVersionTrait;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 final class NeustaPimcoreWebsiteSettingsBundle extends AbstractPimcoreBundle
 {
@@ -13,5 +15,13 @@ final class NeustaPimcoreWebsiteSettingsBundle extends AbstractPimcoreBundle
     public function getPath(): string
     {
         return \dirname(__DIR__);
+    }
+
+    #[\Override]
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+
+        $container->addCompilerPass(new ValidateSettingCatalogPass());
     }
 }
