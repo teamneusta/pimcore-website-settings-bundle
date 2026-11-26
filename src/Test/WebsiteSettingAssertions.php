@@ -14,8 +14,8 @@ trait WebsiteSettingAssertions
     /**
      * Asserts the enums are described as the bundle validates them when the container is built, without a kernel.
      *
-     * @param list<string> $enums
-     * @param list<string> $environments the known environments, empty to allow any
+     * @param list<class-string> $enums
+     * @param list<string>       $environments the known environments, empty to allow any
      */
     public static function assertDescribedWebsiteSettings(array $enums, array $environments = []): void
     {
