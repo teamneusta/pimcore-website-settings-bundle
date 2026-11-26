@@ -57,31 +57,25 @@ final class AuditWebsiteSettingsCommand extends Command
         $basePath = $input->getOption('base-path');
         $basePath = \is_string($basePath) && '' !== $basePath ? $basePath : $this->locator->defaultBasePath();
 
-        if ('github' === $format) {
-            $reporter = new GithubActionReporter($output);
-            foreach ($shown as $finding) {
-                $location = $this->locator->locate($finding, $basePath);
-                $message = \sprintf('Website setting "%s": %s', $finding->setting, $finding->message);
-                $finding->isError()
-                    ? $reporter->error($message, $location['path'], $location['line'])
-                    : $reporter->warning($message, $location['path'], $location['line']);
-            }
+        match ($format) {
+            'table' => $this->table($io, $shown, \count($errors), $warningCount),
+            'json' => $output->writeln($this->json(array_map(static fn (Finding $finding): array => [
+                'severity' => $finding->severity->value,
+                'setting' => $finding->setting,
+                'message' => $finding->message,
+            ], $shown)), OutputInterface::OUTPUT_RAW),
+            'gitlab' => $output->writeln($this->json(array_map(fn (Finding $finding): array => $this->gitLabIssue($finding, $basePath), $shown)), OutputInterface::OUTPUT_RAW),
+            'github' => $this->githubAnnotations($output, $shown, $basePath),
+        };
 
-            return [] === $errors ? Command::SUCCESS : Command::FAILURE;
-        }
+        return [] === $errors ? Command::SUCCESS : Command::FAILURE;
+    }
 
-        if ('table' !== $format) {
-            $output->writeln('json' === $format
-                ? $this->json(array_map(static fn (Finding $finding): array => [
-                    'severity' => $finding->severity->value,
-                    'setting' => $finding->setting,
-                    'message' => $finding->message,
-                ], $shown))
-                : $this->json(array_map(fn (Finding $finding): array => $this->gitLabIssue($finding, $basePath), $shown)), OutputInterface::OUTPUT_RAW);
-
-            return [] === $errors ? Command::SUCCESS : Command::FAILURE;
-        }
-
+    /**
+     * @param list<Finding> $shown
+     */
+    private function table(SymfonyStyle $io, array $shown, int $errorCount, int $warningCount): void
+    {
         if ([] !== $shown) {
             $io->table(
                 ['Severity', 'Setting', 'Finding'],
@@ -89,15 +83,28 @@ final class AuditWebsiteSettingsCommand extends Command
             );
         }
 
-        if ([] !== $errors) {
-            $io->error(\sprintf('%d error(s) and %d warning(s) found.', \count($errors), $warningCount));
-
-            return Command::FAILURE;
+        if (0 === $errorCount) {
+            $io->success(\sprintf('No errors found (%d warning(s)).', $warningCount));
+        } else {
+            $io->error(\sprintf('%d error(s) and %d warning(s) found.', $errorCount, $warningCount));
         }
+    }
 
-        $io->success(\sprintf('No errors found (%d warning(s)).', $warningCount));
-
-        return Command::SUCCESS;
+    /**
+     * @param list<Finding> $shown
+     */
+    private function githubAnnotations(OutputInterface $output, array $shown, string $basePath): void
+    {
+        $reporter = new GithubActionReporter($output);
+        foreach ($shown as $finding) {
+            $location = $this->locator->locate($finding, $basePath);
+            $message = \sprintf('Website setting "%s": %s', $finding->setting, $finding->message);
+            if ($finding->isError()) {
+                $reporter->error($message, $location['path'], $location['line']);
+            } else {
+                $reporter->warning($message, $location['path'], $location['line']);
+            }
+        }
     }
 
     /**
