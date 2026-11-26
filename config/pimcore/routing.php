@@ -7,7 +7,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  * Below "/admin", so it is within the firewall of the Admin UI Classic.
  */
 return static function (RoutingConfigurator $routes): void {
-    $routes->add('neusta_pimcore_website_settings_docs', '/admin/website-settings/docs')
+    $routes->add('neusta_pimcore_website_settings_docs', '/admin/neusta/website-settings/docs')
         ->controller('.neusta_pimcore_website_settings.controller.docs')
         ->methods(['GET'])
         ->options(['expose' => true]);

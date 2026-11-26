@@ -339,7 +339,7 @@ languages and sites, the description in the editor's language (marked if depreca
 grouped by `group`.
 
 The page needs the assets of the bundle (`bin/console assets:install`) and reads a JSON endpoint at
-`/admin/website-settings/docs`. Pimcore loads its route automatically from `config/pimcore/routing.php`;
+`/admin/neusta/website-settings/docs`. Pimcore loads its route automatically from `config/pimcore/routing.php`;
 below `/admin`, it is within the firewall of the Admin UI Classic.
 
 The endpoint requires a backend user with the permission `website_settings`. Pimcore 2026 has no Admin UI Classic:

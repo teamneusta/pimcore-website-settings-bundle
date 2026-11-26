@@ -15,7 +15,7 @@ final class WebsiteSettingDocsControllerTest extends KernelTestCase
 {
     use ConfigurableKernel;
 
-    private const string PATH = '/admin/website-settings/docs';
+    private const string PATH = '/admin/neusta/website-settings/docs';
 
     #[Test]
     public function pimcore_loads_the_route_and_exposes_it_to_the_admin_javascript(): void
