@@ -5,29 +5,23 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Integration;
 use Neusta\Pimcore\TestingFramework\ConfigurableKernel;
 use Neusta\Pimcore\TestingFramework\ResetDatabase;
 use Neusta\Pimcore\WebsiteSettingsBundle\Data;
-use Neusta\Pimcore\WebsiteSettingsBundle\Exception\InvalidValue;
-use Neusta\Pimcore\WebsiteSettingsBundle\Format\DocumentOf;
-use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntList;
-use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Identifier;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\StringBackedSettingName;
 use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingReader;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriteRepository;
+use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriter;
 use PHPUnit\Framework\Attributes\Test;
-use Pimcore\Model\Asset;
-use Pimcore\Model\DataObject;
 use Pimcore\Model\Document;
 use Pimcore\Model\WebsiteSetting as PimcoreWebsiteSetting;
 use Pimcore\Test\KernelTestCase;
 
-final class WebsiteSettingRepositoryTest extends KernelTestCase
+final class PimcoreWebsiteSettingWriterTest extends KernelTestCase
 {
     use ConfigurableKernel;
     use ResetDatabase;
 
     private WebsiteSettingReader $reader;
-    private WebsiteSettingWriteRepository $writer;
+    private WebsiteSettingWriter $writer;
 
     #[\Override]
     protected function setUp(): void
@@ -35,9 +29,9 @@ final class WebsiteSettingRepositoryTest extends KernelTestCase
         self::bootKernel();
 
         $reader = self::getContainer()->get('test.website_setting_reader');
-        $writer = self::getContainer()->get('test.website_setting_write_repository');
+        $writer = self::getContainer()->get('test.website_setting_writer');
         self::assertInstanceOf(WebsiteSettingReader::class, $reader);
-        self::assertInstanceOf(WebsiteSettingWriteRepository::class, $writer);
+        self::assertInstanceOf(WebsiteSettingWriter::class, $writer);
 
         $this->reader = $reader;
         $this->writer = $writer;
@@ -108,13 +102,6 @@ final class WebsiteSettingRepositoryTest extends KernelTestCase
         self::assertFalse($this->writer->isStored(new WebsiteSetting(new Identifier('page', null, null), Data::text((string) $page->getId()))));
     }
 
-    #[Test]
-    public function getBool_returns_null_for_an_unknown_setting(): void
-    {
-        self::assertNull($this->reader->getBool('does-not-exist'));
-        self::assertNull($this->reader->getBool('does-not-exist', siteId: 1));
-    }
-
     /**
      * Regression test: Pimcore does not clear its runtime caches on save()/delete().
      */
@@ -146,98 +133,6 @@ final class WebsiteSettingRepositoryTest extends KernelTestCase
         $this->save('fallback', Data::text('site-value'), siteId: 5);
 
         self::assertSame('site-value', $this->reader->getString('fallback', siteId: 5));
-    }
-
-    #[Test]
-    public function getString_reads_a_language_with_a_fallback(): void
-    {
-        $this->save('shop_name', Data::text('Foo Shop'), language: 'en');
-        $this->save('shop_name', Data::text('Foo Laden'), language: 'de');
-
-        self::assertSame('Foo Laden', $this->reader->getString('shop_name', 'de'));
-        self::assertSame('Foo Shop', $this->reader->getString('shop_name', 'fr', fallbackLanguage: 'en'));
-    }
-
-    #[Test]
-    public function getAsset_resolves_the_saved_asset(): void
-    {
-        $asset = new Asset();
-        $asset->setFilename('logo.jpg');
-        $asset->setData('binary-data');
-        $asset->setParentId(1);
-        $asset->save();
-
-        $this->save('logo', Data::asset($asset));
-
-        self::assertSame($asset->getId(), $this->reader->getAsset('logo')?->getId());
-        self::assertSame($asset->getId(), $this->reader->getAsset('logo', siteId: 0)?->getId());
-    }
-
-    #[Test]
-    public function getDocument_resolves_the_saved_document(): void
-    {
-        $document = $this->createPage('imprint');
-
-        $this->save('imprint', Data::document($document));
-
-        self::assertSame($document->getId(), $this->reader->getDocument('imprint')?->getId());
-        self::assertSame($document->getId(), $this->reader->getDocument('imprint', siteId: 0)?->getId());
-    }
-
-    #[Test]
-    public function getObject_resolves_the_saved_object(): void
-    {
-        $object = new DataObject\Folder();
-        $object->setKey('addresses');
-        $object->setParentId(1);
-        $object->save();
-
-        $this->save('addresses', Data::object($object));
-
-        self::assertSame($object->getId(), $this->reader->getObject('addresses')?->getId());
-        self::assertSame($object->getId(), $this->reader->getObject('addresses', siteId: 0)?->getId());
-    }
-
-    #[Test]
-    public function get_converts_the_value_on_both_paths(): void
-    {
-        $this->save('ids', Data::text('1, 2, 3'));
-
-        self::assertSame([1, 2, 3], $this->reader->get('ids', new IntList()));
-        self::assertSame([1, 2, 3], $this->reader->get('ids', new IntList(), siteId: 0));
-    }
-
-    #[Test]
-    public function get_returns_null_for_an_empty_text_on_both_paths(): void
-    {
-        $this->save('max_items', Data::text(''));
-        $this->save('ids', Data::text(null));
-
-        self::assertNull($this->reader->get('max_items', new IntValue()));
-        self::assertNull($this->reader->get('max_items', new IntValue(), siteId: 0));
-        self::assertNull($this->reader->get('ids', new IntList()));
-        self::assertNull($this->reader->get('ids', new IntList(), siteId: 0));
-    }
-
-    #[Test]
-    public function get_resolves_an_element_of_the_class(): void
-    {
-        $document = $this->createPage('home');
-
-        $this->save('home', Data::document($document));
-
-        self::assertSame($document->getId(), $this->reader->get('home', new DocumentOf(Document\Page::class))?->getId());
-    }
-
-    #[Test]
-    public function get_throws_for_an_element_of_another_class(): void
-    {
-        $this->save('home', Data::document($this->createPage('home')));
-
-        $this->expectException(InvalidValue::class);
-        $this->expectExceptionMessage('Invalid value of the website setting with the name "home"');
-
-        $this->reader->get('home', new DocumentOf(Document\Link::class), siteId: 0);
     }
 
     private function save(string $name, Data $data, ?int $siteId = null, ?string $language = null): void

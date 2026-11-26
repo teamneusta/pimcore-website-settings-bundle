@@ -4,8 +4,8 @@ services:
     alias: Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingReader
     public: true
 
-  test.website_setting_write_repository:
-    alias: Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriteRepository
+  test.website_setting_writer:
+    alias: Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriter
     public: true
 
   test.setting_catalog:

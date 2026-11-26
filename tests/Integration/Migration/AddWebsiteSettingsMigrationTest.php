@@ -8,10 +8,11 @@ use Neusta\Pimcore\TestingFramework\ConfigurableKernel;
 use Neusta\Pimcore\TestingFramework\ResetDatabase;
 use Neusta\Pimcore\WebsiteSettingsBundle\Data;
 use Neusta\Pimcore\WebsiteSettingsBundle\Identifier;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingWriter;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\AddShopSettingsMigration;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSetting;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingRepository;
 use PHPUnit\Framework\Attributes\Test;
 use Pimcore\Test\KernelTestCase;
 use Psr\Log\NullLogger;
@@ -22,7 +23,8 @@ final class AddWebsiteSettingsMigrationTest extends KernelTestCase
     use ResetDatabase;
 
     private AddShopSettingsMigration $migration;
-    private WebsiteSettingRepository $repository;
+    private PimcoreWebsiteSettingReader $reader;
+    private PimcoreWebsiteSettingWriter $writer;
 
     #[\Override]
     protected function setUp(): void
@@ -31,7 +33,8 @@ final class AddWebsiteSettingsMigrationTest extends KernelTestCase
         self::assertInstanceOf(Connection::class, $connection);
 
         $this->migration = new AddShopSettingsMigration($connection, new NullLogger());
-        $this->repository = new WebsiteSettingRepository();
+        $this->reader = new PimcoreWebsiteSettingReader();
+        $this->writer = new PimcoreWebsiteSettingWriter();
     }
 
     #[Test]
@@ -48,21 +51,21 @@ final class AddWebsiteSettingsMigrationTest extends KernelTestCase
     {
         $this->migration->up(self::createStub(Schema::class));
 
-        self::assertSame('42', $this->repository->getString(ShopSetting::MaxItems, siteId: 0));
-        self::assertSame('Foo Laden', $this->repository->getString(ShopSetting::ShopName, 'de', siteId: 0));
-        self::assertTrue($this->repository->getBool('legacy_flag', siteId: 3));
+        self::assertSame('42', $this->reader->getString(ShopSetting::MaxItems, siteId: 0));
+        self::assertSame('Foo Laden', $this->reader->getString(ShopSetting::ShopName, 'de', siteId: 0));
+        self::assertTrue($this->reader->getBool('legacy_flag', siteId: 3));
     }
 
     #[Test]
     public function down_keeps_a_changed_value(): void
     {
         $this->migration->up(self::createStub(Schema::class));
-        $this->repository->save(new WebsiteSetting(new Identifier(ShopSetting::MaxItems, null, null), Data::text('7')));
+        $this->writer->save(new WebsiteSetting(new Identifier(ShopSetting::MaxItems, null, null), Data::text('7')));
 
         $this->migration->down(self::createStub(Schema::class));
 
-        self::assertSame('7', $this->repository->getString(ShopSetting::MaxItems));
-        self::assertFalse($this->repository->exists(new Identifier(ShopSetting::ShopName, null, 'de')));
+        self::assertSame('7', $this->reader->getString(ShopSetting::MaxItems));
+        self::assertFalse($this->writer->exists(new Identifier(ShopSetting::ShopName, null, 'de')));
     }
 
     #[Test]
@@ -71,8 +74,8 @@ final class AddWebsiteSettingsMigrationTest extends KernelTestCase
         $this->migration->up(self::createStub(Schema::class));
         $this->migration->down(self::createStub(Schema::class));
 
-        self::assertFalse($this->repository->exists(new Identifier(ShopSetting::MaxItems, null, null)));
-        self::assertFalse($this->repository->exists(new Identifier(ShopSetting::ShopName, null, 'de')));
-        self::assertFalse($this->repository->exists(new Identifier('legacy_flag', 3, null)));
+        self::assertFalse($this->writer->exists(new Identifier(ShopSetting::MaxItems, null, null)));
+        self::assertFalse($this->writer->exists(new Identifier(ShopSetting::ShopName, null, 'de')));
+        self::assertFalse($this->writer->exists(new Identifier('legacy_flag', 3, null)));
     }
 }

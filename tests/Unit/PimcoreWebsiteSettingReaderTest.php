@@ -8,10 +8,10 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntList;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\ObjectOf;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\StringList;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\InMemoryWebsiteConfig;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\IntBackedSettingName;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\StringBackedSettingName;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingRepository;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Pimcore\Model\Asset;
@@ -22,16 +22,16 @@ use Pimcore\Model\Document;
 /**
  * Covers the cached path only (no $siteId/$fallbackLanguage); the direct path needs a database.
  *
- * @see \Neusta\Pimcore\WebsiteSettingsBundle\Tests\Integration\WebsiteSettingRepositoryTest
+ * @see \Neusta\Pimcore\WebsiteSettingsBundle\Tests\Integration\PimcoreWebsiteSettingReaderTest
  */
-final class WebsiteSettingRepositoryTest extends TestCase
+final class PimcoreWebsiteSettingReaderTest extends TestCase
 {
     /**
      * @param array<string, mixed> $values
      */
-    private static function subject(array $values): WebsiteSettingRepository
+    private static function subject(array $values): PimcoreWebsiteSettingReader
     {
-        return new WebsiteSettingRepository(new InMemoryWebsiteConfig($values));
+        return new PimcoreWebsiteSettingReader(new InMemoryWebsiteConfig($values));
     }
 
     #[Test]

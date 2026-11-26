@@ -4,7 +4,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Migration;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingRepository;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingWriter;
 
 /**
  * A migration that only adds website settings: list them in {@see self::websiteSettings()},
@@ -44,10 +44,10 @@ abstract class AddWebsiteSettingsMigration extends AbstractMigration
     #[\Override]
     public function down(Schema $schema): void
     {
-        $repository = new WebsiteSettingRepository();
+        $writer = new PimcoreWebsiteSettingWriter();
 
         foreach ($this->websiteSettings() as $setting) {
-            if ($repository->exists($setting->identifier()) && !$repository->isStored($setting->toWebsiteSetting())) {
+            if ($writer->exists($setting->identifier()) && !$writer->isStored($setting->toWebsiteSetting())) {
                 $this->write(\sprintf('The website setting %s has another value, keeping it.', $setting));
 
                 continue;

@@ -5,7 +5,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle;
 /**
  * Writes website settings, matching site and language exactly (no fallback).
  */
-interface WebsiteSettingWriteRepository
+interface WebsiteSettingWriter
 {
     /**
      * Whether a setting with exactly this name, site and language is stored.

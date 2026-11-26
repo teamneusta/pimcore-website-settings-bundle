@@ -9,10 +9,10 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Format\FloatValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntList;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\ObjectOf;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\InMemoryWebsiteConfig;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingRepository;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Pimcore\Model\DataObject;
@@ -23,7 +23,7 @@ final class GetterVerifyingWebsiteSettingReaderTest extends TestCase
     private static function reader(): GetterVerifyingWebsiteSettingReader
     {
         return new GetterVerifyingWebsiteSettingReader(
-            new WebsiteSettingRepository(new InMemoryWebsiteConfig()),
+            new PimcoreWebsiteSettingReader(new InMemoryWebsiteConfig()),
             new SettingCatalog([ShopSetting::class]),
         );
     }

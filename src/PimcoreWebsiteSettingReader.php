@@ -9,16 +9,15 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Pimcore\WebsiteConfig;
 use Pimcore\Model\Asset;
 use Pimcore\Model\DataObject;
 use Pimcore\Model\Document;
-use Pimcore\Model\Element\ElementInterface;
 use Pimcore\Model\WebsiteSetting as PimcoreWebsiteSetting;
 
 /**
- * Reads and writes the website settings stored in Pimcore, without the decorators of the reader service.
- * Prefer the services; create it only where there are none, e.g. in migrations.
+ * Reads the website settings stored in Pimcore, without the decorators of the reader service.
+ * Prefer the service; create it only where there is no container.
  *
  * @phpstan-type Resolved array{type: Type, value: mixed}
  */
-final readonly class WebsiteSettingRepository implements WebsiteSettingReader, WebsiteSettingWriteRepository
+final readonly class PimcoreWebsiteSettingReader implements WebsiteSettingReader
 {
     /**
      * @param WebsiteConfig $config internal, for tests only
@@ -85,54 +84,6 @@ final readonly class WebsiteSettingRepository implements WebsiteSettingReader, W
         }
     }
 
-    #[\Override]
-    public function exists(Identifier $identifier): bool
-    {
-        return null !== $this->findExact($identifier);
-    }
-
-    #[\Override]
-    public function isStored(WebsiteSetting $websiteSetting): bool
-    {
-        $setting = $this->findExact($websiteSetting->identifier());
-        $type = $websiteSetting->type();
-
-        return null !== $setting
-            && $type->value === $setting->getType()
-            && self::comparable($type, $setting->getData()) === self::comparable($type, $websiteSetting->value());
-    }
-
-    #[\Override]
-    public function save(WebsiteSetting $websiteSetting): void
-    {
-        if (!$setting = $this->findExact($websiteSetting->identifier())) {
-            $setting = new PimcoreWebsiteSetting();
-            $setting->setValues([
-                'name' => $websiteSetting->name(),
-                'siteId' => $websiteSetting->siteId(),
-                'language' => $websiteSetting->language() ?? '',
-            ]);
-        }
-
-        $setting->setValues([
-            'type' => $websiteSetting->type()->value,
-            'data' => $websiteSetting->value(),
-        ]);
-
-        $setting->save();
-
-        $this->config->clearRuntimeCache();
-    }
-
-    #[\Override]
-    public function delete(Identifier $identifier): void
-    {
-        if ($setting = $this->findExact($identifier)) {
-            $setting->delete();
-            $this->config->clearRuntimeCache();
-        }
-    }
-
     /**
      * @throws TypeMismatch if the website setting exists but is not of type $expectedType
      */
@@ -194,33 +145,5 @@ final readonly class WebsiteSettingRepository implements WebsiteSettingReader, W
             Type::Text === $type && \is_scalar($value) => (string) $value,
             default => $value,
         }];
-    }
-
-    /**
-     * Normalizes a stored or given value, e.g. "1" and true of a bool, or an element and its id.
-     */
-    private static function comparable(Type $type, mixed $value): bool|int|string|null
-    {
-        return match ($type) {
-            Type::Bool => (bool) $value,
-            Type::Text => \is_scalar($value) ? (string) $value : '',
-            Type::Asset, Type::Document, Type::Object => match (true) {
-                $value instanceof ElementInterface => $value->getId(),
-                is_numeric($value) => (int) $value,
-                default => null,
-            },
-        };
-    }
-
-    private function findExact(Identifier $identifier): ?PimcoreWebsiteSetting
-    {
-        $listing = new PimcoreWebsiteSetting\Listing();
-        $listing->setCondition(
-            "name = ? AND COALESCE(siteId, 0) = ? AND COALESCE(language, '') = ?",
-            [$identifier->name(), $identifier->siteId() ?? 0, $identifier->language() ?? ''],
-        );
-        $listing->setLimit(1);
-
-        return $listing->load()[0] ?? null;
     }
 }

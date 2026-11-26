@@ -3,7 +3,7 @@
 namespace Neusta\Pimcore\WebsiteSettingsBundle;
 
 /**
- * A website setting to write, see {@see WebsiteSettingWriteRepository}.
+ * A website setting to write, see {@see WebsiteSettingWriter}.
  */
 final readonly class WebsiteSetting
 {

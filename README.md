@@ -118,8 +118,7 @@ $this->websiteSettings->get('max_items', new IntValue(), siteId: 3);
 
 ## Writing website settings
 
-Inject `Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriteRepository`
-(service id `neusta_pimcore_website_settings.write_repository`), e.g. in a migration:
+Inject `Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriter` (service id `neusta_pimcore_website_settings.writer`):
 
 ```php
 use Neusta\Pimcore\WebsiteSettingsBundle\Data;
@@ -352,8 +351,9 @@ Adds the website settings "max_items", "shop_name" (language "de"), "legacy_flag
 
 For other cases, e.g. deleting settings or mixing them with other changes, use the trait
 `Migration\MigratesWebsiteSettings` in any migration: it offers `addWebsiteSetting($name, $value, language:, siteId:, type:)`
-and `deleteWebsiteSetting($name, language:, siteId:)`. Outside of migrations, use the `WebsiteSettingWriteRepository`;
-where there is no container, `new WebsiteSettingRepository()` reads and writes without the decorators of the reader.
+and `deleteWebsiteSetting($name, language:, siteId:)`. Outside of migrations, use the `WebsiteSettingWriter`; where there
+is no container, create `PimcoreWebsiteSettingWriter` and `PimcoreWebsiteSettingReader` (which reads without the
+decorators of the reader service).
 
 ## Contribution
 

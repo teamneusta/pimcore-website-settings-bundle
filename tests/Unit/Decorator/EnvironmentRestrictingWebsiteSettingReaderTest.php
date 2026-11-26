@@ -3,10 +3,10 @@
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\Decorator;
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Decorator\EnvironmentRestrictingWebsiteSettingReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\InMemoryWebsiteConfig;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingRepository;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -19,7 +19,7 @@ final class EnvironmentRestrictingWebsiteSettingReaderTest extends TestCase
     private static function reader(string $environment, array $values, ?LoggerInterface $logger = null): EnvironmentRestrictingWebsiteSettingReader
     {
         return new EnvironmentRestrictingWebsiteSettingReader(
-            new WebsiteSettingRepository(new InMemoryWebsiteConfig($values)),
+            new PimcoreWebsiteSettingReader(new InMemoryWebsiteConfig($values)),
             new SettingCatalog([ShopSetting::class]),
             $environment,
             $logger,

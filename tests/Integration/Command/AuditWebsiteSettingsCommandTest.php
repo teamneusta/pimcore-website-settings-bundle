@@ -9,7 +9,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Data;
 use Neusta\Pimcore\WebsiteSettingsBundle\Identifier;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSetting;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriteRepository;
+use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriter;
 use PHPUnit\Framework\Attributes\Test;
 use Pimcore\Model\DataObject;
 use Pimcore\Test\KernelTestCase;
@@ -96,8 +96,8 @@ final class AuditWebsiteSettingsCommandTest extends KernelTestCase
 
     private static function save(ShopSetting|string $name, Data $data, ?int $siteId = null): void
     {
-        $writer = self::getContainer()->get('test.website_setting_write_repository');
-        self::assertInstanceOf(WebsiteSettingWriteRepository::class, $writer);
+        $writer = self::getContainer()->get('test.website_setting_writer');
+        self::assertInstanceOf(WebsiteSettingWriter::class, $writer);
 
         $writer->save(new WebsiteSetting(new Identifier($name, $siteId, null), $data));
     }

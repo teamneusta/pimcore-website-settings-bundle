@@ -7,11 +7,12 @@ use Neusta\Pimcore\TestingFramework\ResetDatabase;
 use Neusta\Pimcore\WebsiteSettingsBundle\Data;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Identifier;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingWriter;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\WebsiteSettingMigration;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
 use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSetting;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingRepository;
 use PHPUnit\Framework\Attributes\Test;
 use Pimcore\Model\DataObject;
 use Pimcore\Test\KernelTestCase;
@@ -22,7 +23,8 @@ final class MigratesWebsiteSettingsTest extends KernelTestCase
     use ResetDatabase;
 
     private WebsiteSettingMigration $migration;
-    private WebsiteSettingRepository $repository;
+    private PimcoreWebsiteSettingReader $reader;
+    private PimcoreWebsiteSettingWriter $writer;
 
     #[\Override]
     protected function setUp(): void
@@ -30,7 +32,8 @@ final class MigratesWebsiteSettingsTest extends KernelTestCase
         self::bootKernel();
 
         $this->migration = new WebsiteSettingMigration();
-        $this->repository = new WebsiteSettingRepository();
+        $this->reader = new PimcoreWebsiteSettingReader();
+        $this->writer = new PimcoreWebsiteSettingWriter();
     }
 
     #[Test]
@@ -38,7 +41,7 @@ final class MigratesWebsiteSettingsTest extends KernelTestCase
     {
         $this->migration->add(ShopSetting::MaxItems, 42);
 
-        self::assertSame(42, $this->repository->get(ShopSetting::MaxItems, new IntValue()));
+        self::assertSame(42, $this->reader->get(ShopSetting::MaxItems, new IntValue()));
         self::assertSame(['Added the website setting "max_items".'], $this->migration->messages);
     }
 
@@ -48,8 +51,8 @@ final class MigratesWebsiteSettingsTest extends KernelTestCase
         $this->migration->add('legacy_flag', true);
         $this->migration->add('legacy_limit', 5);
 
-        self::assertTrue($this->repository->getBool('legacy_flag'));
-        self::assertSame('5', $this->repository->getString('legacy_limit'));
+        self::assertTrue($this->reader->getBool('legacy_flag'));
+        self::assertSame('5', $this->reader->getString('legacy_limit'));
     }
 
     #[Test]
@@ -57,8 +60,8 @@ final class MigratesWebsiteSettingsTest extends KernelTestCase
     {
         $this->migration->add('legacy_text', type: Type::Text);
 
-        self::assertNull($this->repository->getString('legacy_text', siteId: 0));
-        self::assertTrue($this->repository->exists(new Identifier('legacy_text', null, null)));
+        self::assertNull($this->reader->getString('legacy_text', siteId: 0));
+        self::assertTrue($this->writer->exists(new Identifier('legacy_text', null, null)));
     }
 
     #[Test]
@@ -66,8 +69,8 @@ final class MigratesWebsiteSettingsTest extends KernelTestCase
     {
         $this->migration->add(ShopSetting::ProductFolder);
 
-        self::assertTrue($this->repository->exists(new Identifier(ShopSetting::ProductFolder, null, null)));
-        self::assertNull($this->repository->getObject(ShopSetting::ProductFolder, siteId: 0));
+        self::assertTrue($this->writer->exists(new Identifier(ShopSetting::ProductFolder, null, null)));
+        self::assertNull($this->reader->getObject(ShopSetting::ProductFolder, siteId: 0));
     }
 
     #[Test]
@@ -78,18 +81,18 @@ final class MigratesWebsiteSettingsTest extends KernelTestCase
 
         $this->migration->add(ShopSetting::ProductFolder, $folder, siteId: 3);
 
-        self::assertSame(1, $this->repository->getObject(ShopSetting::ProductFolder, siteId: 3)?->getId());
+        self::assertSame(1, $this->reader->getObject(ShopSetting::ProductFolder, siteId: 3)?->getId());
         self::assertSame(['Added the website setting "product_folder" (site 3).'], $this->migration->messages);
     }
 
     #[Test]
     public function it_keeps_an_existing_value(): void
     {
-        $this->repository->save(new WebsiteSetting(new Identifier(ShopSetting::ShopName, null, 'de'), Data::text('Foo Laden')));
+        $this->writer->save(new WebsiteSetting(new Identifier(ShopSetting::ShopName, null, 'de'), Data::text('Foo Laden')));
 
         $this->migration->add(ShopSetting::ShopName, 'Bar', language: 'de');
 
-        self::assertSame('Foo Laden', $this->repository->getString(ShopSetting::ShopName, 'de', siteId: 0));
+        self::assertSame('Foo Laden', $this->reader->getString(ShopSetting::ShopName, 'de', siteId: 0));
         self::assertSame(['The website setting "shop_name" (language "de") exists already, skipping.'], $this->migration->messages);
     }
 
@@ -102,8 +105,8 @@ final class MigratesWebsiteSettingsTest extends KernelTestCase
         $this->migration->add(ShopSetting::MaxItems, 42);
         $this->migration->add(ShopSetting::MaxItems, 7, siteId: 3);
 
-        self::assertSame(42, $this->repository->get(ShopSetting::MaxItems, new IntValue(), siteId: 0));
-        self::assertSame(7, $this->repository->get(ShopSetting::MaxItems, new IntValue(), siteId: 3));
+        self::assertSame(42, $this->reader->get(ShopSetting::MaxItems, new IntValue(), siteId: 0));
+        self::assertSame(7, $this->reader->get(ShopSetting::MaxItems, new IntValue(), siteId: 3));
     }
 
     #[Test]
@@ -115,8 +118,8 @@ final class MigratesWebsiteSettingsTest extends KernelTestCase
         $this->migration->delete(ShopSetting::MaxItems, siteId: 3);
         $this->migration->delete(ShopSetting::MaxItems, siteId: 5);
 
-        self::assertTrue($this->repository->exists(new Identifier(ShopSetting::MaxItems, null, null)));
-        self::assertFalse($this->repository->exists(new Identifier(ShopSetting::MaxItems, 3, null)));
+        self::assertTrue($this->writer->exists(new Identifier(ShopSetting::MaxItems, null, null)));
+        self::assertFalse($this->writer->exists(new Identifier(ShopSetting::MaxItems, 3, null)));
         self::assertSame([
             'Added the website setting "max_items".',
             'Added the website setting "max_items" (site 3).',

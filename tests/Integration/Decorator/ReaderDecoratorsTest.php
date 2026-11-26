@@ -10,11 +10,11 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Decorator\GetterVerifyingWebsiteSetting
 use Neusta\Pimcore\WebsiteSettingsBundle\Event\WebsiteSettingReadEvent;
 use Neusta\Pimcore\WebsiteSettingsBundle\Exception\GetterMismatch;
 use Neusta\Pimcore\WebsiteSettingsBundle\Identifier;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingReader;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingRepository;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriteRepository;
+use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriter;
 use PHPUnit\Framework\Attributes\Test;
 use Pimcore\Test\KernelTestCase;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -82,7 +82,7 @@ final class ReaderDecoratorsTest extends KernelTestCase
         self::save(ShopSetting::MaintenanceMode, Data::bool(true));
         $values = self::listen();
 
-        self::assertInstanceOf(WebsiteSettingRepository::class, self::reader());
+        self::assertInstanceOf(PimcoreWebsiteSettingReader::class, self::reader());
         self::assertTrue(self::reader()->getBool(ShopSetting::MaintenanceMode));
         self::assertSame([], $values->getArrayCopy());
     }
@@ -97,8 +97,8 @@ final class ReaderDecoratorsTest extends KernelTestCase
 
     private static function save(ShopSetting $setting, Data $data): void
     {
-        $writer = self::getContainer()->get('test.website_setting_write_repository');
-        self::assertInstanceOf(WebsiteSettingWriteRepository::class, $writer);
+        $writer = self::getContainer()->get('test.website_setting_writer');
+        self::assertInstanceOf(WebsiteSettingWriter::class, $writer);
 
         $writer->save(new WebsiteSetting(new Identifier($setting, null, null), $data));
     }

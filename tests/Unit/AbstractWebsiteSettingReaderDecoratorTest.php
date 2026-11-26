@@ -3,13 +3,13 @@
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit;
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\ReadContext;
 use Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\InMemoryWebsiteConfig;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\RecordingDecorator;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingRepository;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Pimcore\Model\Asset;
@@ -24,7 +24,7 @@ final class AbstractWebsiteSettingReaderDecoratorTest extends TestCase
     private static function decorator(array $values): RecordingDecorator
     {
         return new RecordingDecorator(
-            new WebsiteSettingRepository(new InMemoryWebsiteConfig($values)),
+            new PimcoreWebsiteSettingReader(new InMemoryWebsiteConfig($values)),
             new SettingCatalog([ShopSetting::class]),
         );
     }

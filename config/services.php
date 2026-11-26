@@ -6,10 +6,11 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Command\AuditWebsiteSettingsCommand;
 use Neusta\Pimcore\WebsiteSettingsBundle\Controller\WebsiteSettingDocsController;
 use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\WebsiteSettingDocs;
 use Neusta\Pimcore\WebsiteSettingsBundle\Pimcore\PimcoreWebsiteConfig;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingWriter;
 use Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingReader;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingRepository;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriteRepository;
+use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingWriter;
 use Pimcore\Security\User\TokenStorageUserResolver;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
@@ -22,15 +23,14 @@ return static function (ContainerConfigurator $configurator): void {
 
     $services->set('.neusta_pimcore_website_settings.website_config', PimcoreWebsiteConfig::class);
 
-    $services->set('.neusta_pimcore_website_settings.repository', WebsiteSettingRepository::class)
+    // decorated by the decorators of the reader
+    $services->set('neusta_pimcore_website_settings.reader', PimcoreWebsiteSettingReader::class)
         ->arg('$config', service('.neusta_pimcore_website_settings.website_config'));
-
-    // separate ids, so the reader can be decorated on its own
-    $services->alias('neusta_pimcore_website_settings.reader', '.neusta_pimcore_website_settings.repository');
     $services->alias(WebsiteSettingReader::class, 'neusta_pimcore_website_settings.reader');
 
-    $services->alias('neusta_pimcore_website_settings.write_repository', '.neusta_pimcore_website_settings.repository');
-    $services->alias(WebsiteSettingWriteRepository::class, 'neusta_pimcore_website_settings.write_repository');
+    $services->set('neusta_pimcore_website_settings.writer', PimcoreWebsiteSettingWriter::class)
+        ->arg('$config', service('.neusta_pimcore_website_settings.website_config'));
+    $services->alias(WebsiteSettingWriter::class, 'neusta_pimcore_website_settings.writer');
 
     $services->set('neusta_pimcore_website_settings.catalog', SettingCatalog::class)
         ->arg('$enums', abstract_arg('the configured enums, set by the extension'));

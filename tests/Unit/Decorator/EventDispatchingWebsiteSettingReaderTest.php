@@ -5,10 +5,10 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\Decorator;
 use Neusta\Pimcore\WebsiteSettingsBundle\Decorator\EventDispatchingWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Event\WebsiteSettingReadEvent;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
+use Neusta\Pimcore\WebsiteSettingsBundle\PimcoreWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\InMemoryWebsiteConfig;
-use Neusta\Pimcore\WebsiteSettingsBundle\WebsiteSettingRepository;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -22,7 +22,7 @@ final class EventDispatchingWebsiteSettingReaderTest extends TestCase
     private static function reader(EventDispatcherInterface $eventDispatcher, array $values): EventDispatchingWebsiteSettingReader
     {
         return new EventDispatchingWebsiteSettingReader(
-            new WebsiteSettingRepository(new InMemoryWebsiteConfig($values)),
+            new PimcoreWebsiteSettingReader(new InMemoryWebsiteConfig($values)),
             new SettingCatalog([ShopSetting::class]),
             $eventDispatcher,
         );
