@@ -15,4 +15,5 @@
 - Add the `WebsiteSettingAuditor` and the command `neusta:website-settings:audit` to check the stored settings
 - Add the documentation of the website settings in the Admin UI Classic, fed by a JSON endpoint
 - Add `default` and `deprecated` to `#[Setting]`, and `attribute()` to read attributes of the project on a case
+- Add `Test\InMemoryWebsiteSettingReader` and `Test\WebsiteSettingAssertions` for the tests of projects
 - Add `AddWebsiteSettingsMigration` and `MigratesWebsiteSettings` to add and delete website settings in Doctrine migrations

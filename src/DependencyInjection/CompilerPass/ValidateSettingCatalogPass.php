@@ -3,7 +3,7 @@
 namespace Neusta\Pimcore\WebsiteSettingsBundle\DependencyInjection\CompilerPass;
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Exception\InvalidSettingCatalog;
-use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalogValidator;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -41,22 +41,7 @@ final class ValidateSettingCatalogPass implements CompilerPassInterface
             }
         }
 
-        foreach ((new SettingCatalog($enums))->all() as $setting) {
-            try {
-                $metadata = $setting->metadata();
-
-                // also the attributes of the project, to report their errors when the container is built
-                foreach ((new \ReflectionEnumBackedCase($setting::class, $setting->name))->getAttributes() as $attribute) {
-                    $attribute->newInstance();
-                }
-            } catch (\Throwable $e) {
-                throw InvalidSettingCatalog::invalidMetadata($setting, $e);
-            }
-
-            if ([] !== $environments && [] !== $unknown = array_values(array_diff($metadata->environments, $environments))) {
-                throw InvalidSettingCatalog::unknownEnvironments($setting, $unknown, $environments);
-            }
-        }
+        SettingCatalogValidator::validate($enums, $environments);
     }
 
     /**

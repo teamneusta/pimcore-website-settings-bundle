@@ -2,6 +2,7 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Pimcore;
 
+use Neusta\Pimcore\WebsiteSettingsBundle\Type;
 use Pimcore\Cache\RuntimeCache;
 use Pimcore\Config;
 use Pimcore\Model\WebsiteSetting;
@@ -15,6 +16,28 @@ final class PimcoreWebsiteConfig implements WebsiteConfig
     public function value(string $name, ?string $language): mixed
     {
         return Config::getWebsiteConfigValue($name, null, $language);
+    }
+
+    #[\Override]
+    public function stored(string $name, ?int $siteId, ?string $language, ?string $fallbackLanguage): ?array
+    {
+        if (!$setting = WebsiteSetting::getByName($name, $siteId, $language, $fallbackLanguage)) {
+            return null;
+        }
+
+        if (!$type = Type::tryFrom($setting->getType() ?? '')) {
+            throw new \InvalidArgumentException(\sprintf('Website setting type "%s" is not supported.', $setting->getType() ?? ''));
+        }
+
+        $value = $setting->getData();
+
+        // elements are already resolved by getData()
+        return ['type' => $type, 'value' => match (true) {
+            null === $value => null,
+            Type::Bool === $type => (bool) $value,
+            Type::Text === $type && \is_scalar($value) => (string) $value,
+            default => $value,
+        }];
     }
 
     /**

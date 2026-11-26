@@ -403,6 +403,39 @@ decorators of the reader service).
 > `deleteWebsiteSetting()` deletes the setting whatever its value, also one an editor changed.
 > Only `down()` of `AddWebsiteSettingsMigration` keeps changed values.
 
+## Testing
+
+For unit tests of your own code, `Test\InMemoryWebsiteSettingReader` reads website settings from memory, without
+database or kernel. Set the values as stored; they are read like from Pimcore, including types, formats and the
+fallbacks of site and language. Given your enums, it also applies their defaults and deprecations and verifies
+the getters:
+
+```php
+use Neusta\Pimcore\WebsiteSettingsBundle\Test\InMemoryWebsiteSettingReader;
+
+$websiteSettings = (new InMemoryWebsiteSettingReader([WebsiteSetting::class]))
+    ->set(WebsiteSetting::MaintenanceMode, true)
+    ->set(WebsiteSetting::ShopName, 'Foo Laden', language: 'de');
+
+$service = new MaintenanceService($websiteSettings);
+```
+
+`Test\WebsiteSettingAssertions` checks your enums like the container build does, but in a plain unit test:
+
+```php
+use Neusta\Pimcore\WebsiteSettingsBundle\Test\WebsiteSettingAssertions;
+
+final class WebsiteSettingTest extends TestCase
+{
+    use WebsiteSettingAssertions;
+
+    public function testEveryWebsiteSettingIsDescribed(): void
+    {
+        self::assertDescribedWebsiteSettings([WebsiteSetting::class], ['dev', 'test', 'prod']);
+    }
+}
+```
+
 ## Contribution
 
 Feel free to open issues for any bug, feature request, or other ideas.

@@ -21,6 +21,12 @@ final class InMemoryWebsiteConfig implements WebsiteConfig
     }
 
     #[\Override]
+    public function stored(string $name, ?int $siteId, ?string $language, ?string $fallbackLanguage): ?array
+    {
+        return null;
+    }
+
+    #[\Override]
     public function clearRuntimeCache(): void
     {
     }

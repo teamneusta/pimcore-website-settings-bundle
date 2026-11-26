@@ -12,7 +12,6 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Type;
 use Pimcore\Model\Asset;
 use Pimcore\Model\DataObject;
 use Pimcore\Model\Document;
-use Pimcore\Model\WebsiteSetting as PimcoreWebsiteSetting;
 
 /**
  * Reads the website settings stored in Pimcore, without the decorators of the reader service.
@@ -94,7 +93,7 @@ final readonly class PimcoreWebsiteSettingReader implements WebsiteSettingReader
     {
         $resolved = null === $siteId && null === $fallbackLanguage
             ? $this->resolveFromCache($name, $language)
-            : $this->resolveDirect($name, $language, $siteId, $fallbackLanguage);
+            : $this->config->stored($name, $siteId, $language, $fallbackLanguage);
 
         if (null === $resolved) {
             return null;
@@ -124,29 +123,5 @@ final readonly class PimcoreWebsiteSettingReader implements WebsiteSettingReader
         };
 
         return null === $type ? null : ['type' => $type, 'value' => $value];
-    }
-
-    /**
-     * @return Resolved|null
-     */
-    private function resolveDirect(string $name, ?string $language, ?int $siteId, ?string $fallbackLanguage): ?array
-    {
-        if (!$setting = PimcoreWebsiteSetting::getByName($name, $siteId, $language, $fallbackLanguage)) {
-            return null;
-        }
-
-        if (!$type = Type::tryFrom($setting->getType() ?? '')) {
-            throw new \InvalidArgumentException(\sprintf('Website setting type "%s" is not supported.', $setting->getType() ?? ''));
-        }
-
-        $value = $setting->getData();
-
-        // elements are already resolved by getData()
-        return ['type' => $type, 'value' => match (true) {
-            null === $value => null,
-            Type::Bool === $type => (bool) $value,
-            Type::Text === $type && \is_scalar($value) => (string) $value,
-            default => $value,
-        }];
     }
 }
