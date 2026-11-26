@@ -85,6 +85,9 @@ $folder = $this->websiteSettings->get('product_folder', new ObjectOf(Folder::cla
 | `StringList($separator)`  | `text`     | `list<string>`            | `foo, bar`     |
 | `IntList($separator)`     | `text`     | `list<int>`               | `1, 2, 3`      |
 | `DateValue($format)`      | `text`     | `DateTimeImmutable`       | `2026-11-26`   |
+| `EnumValue($enum)`        | `text`     | case of the backed enum   | `grid`         |
+| `UrlValue($schemes)`      | `text`     | `string`                  | `https://example.com/terms` |
+| `EmailValue`              | `text`     | `string`                  | `shop@example.com` |
 | `AssetOf($class)`         | `asset`    | instance of `$class`      |                |
 | `DocumentOf($class)`      | `document` | instance of `$class`      |                |
 | `ObjectOf($class)`        | `object`   | instance of `$class`      |                |
