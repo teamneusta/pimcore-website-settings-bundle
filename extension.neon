@@ -2,11 +2,18 @@ parameters:
 	neustaWebsiteSettings:
 		# the enums of website settings, as configured in the bundle, to also check reads by name
 		enums: []
+		# reports the use of Pimcore's API for website settings, which bypasses the bundle
+		forbidPimcoreApi: false
 
 parametersSchema:
 	neustaWebsiteSettings: structure([
 		enums: listOf(string())
+		forbidPimcoreApi: bool()
 	])
+
+conditionalTags:
+	Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ForbiddenPimcoreApiRule:
+		phpstan.rules.rule: %neustaWebsiteSettings.forbidPimcoreApi%
 
 services:
 	-
@@ -18,3 +25,6 @@ services:
 		class: Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ReadWebsiteSettingRule
 		tags:
 			- phpstan.rules.rule
+
+	-
+		class: Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ForbiddenPimcoreApiRule

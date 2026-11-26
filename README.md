@@ -457,6 +457,7 @@ includes:
 | `websiteSetting.getterMismatch` | A described setting is read with a getter or format that does not fit its declaration. |
 | `websiteSetting.deprecated`     | A `deprecated` setting is read.                                                        |
 | `websiteSetting.intBackedName`  | A setting is read with an enum case backed by int.                                     |
+| `websiteSetting.pimcoreApi`     | Pimcore's API for website settings is used, which bypasses the bundle (opt-in).        |
 
 It checks the reads of every `WebsiteSettingReader`, also of `Test\InMemoryWebsiteSettingReader` and your own
 decorators, if the name is an enum case or a string. It finds names given as strings in the enums configured for it,
@@ -472,6 +473,19 @@ parameters:
 A format given to `get()` is checked if it is created right there with constant arguments, e.g. `new DateValue('d.m.Y')`;
 for any other format, only a setting declared without a format is reported. To do so, the extension loads the enums of
 your project and creates the formats while analysing, as the bundle does when the container is built.
+
+So that nobody reads or saves website settings past the bundle by accident, the extension also reports the use of
+Pimcore's API for them: `Config::getWebsiteConfig()`, `Config::getWebsiteConfigValue()`, `WebsiteSetting::getByName()`
+and `getById()`, and `save()` and `delete()` of a `WebsiteSetting`. It is off by default, since it reports all existing
+code; turn it on once the project uses the bundle throughout:
+
+```neon
+parameters:
+    neustaWebsiteSettings:
+        forbidPimcoreApi: true
+```
+
+Templates are not analysed by PHPStan, so `pimcore_website_config()` in Twig is not reported.
 
 > [!TIP]
 > Turn off a rule for the whole project with its identifier:
