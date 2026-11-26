@@ -273,6 +273,31 @@ services:
         arguments: ['@.inner', '@neusta_pimcore_website_settings.catalog']
 ```
 
+## Auditing the stored settings
+
+```shell
+bin/console neusta:website-settings:audit               # errors and warnings
+bin/console neusta:website-settings:audit --errors-only # errors only
+```
+
+The command compares the stored website settings with their descriptions and fails if there are errors,
+e.g. in a deployment or a scheduled check against the production data. Run it in the environment to audit (`--env`).
+
+| Severity | Finding                                                                                                   |
+|----------|-----------------------------------------------------------------------------------------------------------|
+| error    | A required setting is not stored or empty.                                                                |
+| error    | A setting is stored with another type, or a value is invalid for its format (`ValueFormat::validate()`).  |
+| error    | A setting is active (a `true` bool or any other value) outside of its `environments`.                     |
+| warning  | An optional setting is not stored or empty, or references a deleted element.                              |
+| warning  | A setting has values per language or site, but is not `localized` or `siteSpecific`.                      |
+| warning  | A localized setting has no value for a language of the system settings, on a site or globally.            |
+| warning  | A site-specific setting has values for sites only, so other sites get none.                               |
+| warning  | A stored setting is not described.                                                                        |
+
+Like Pimcore, the audit lets a value for all languages cover every language, and a global value every site.
+The findings are also available as objects from `Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor`
+(service id `neusta_pimcore_website_settings.auditor`).
+
 ## Contribution
 
 Feel free to open issues for any bug, feature request, or other ideas.
