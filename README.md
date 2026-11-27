@@ -368,7 +368,8 @@ Saving a described setting fails with `Exception\InvalidWebsiteSetting` if the a
 value: another type, a value that is invalid for its format, or an active value outside of its `environments`.
 This applies to every save through Pimcore's `WebsiteSetting::save()`: in the backend, in migrations, in imports and
 with the `WebsiteSettingWriter`. The exception is a Pimcore `ValidationException`, so the backend responds with its
-message.
+message. With the Admin UI Classic, the website settings grid then reverts the changes that were not saved,
+instead of showing them and sending them again with the next change.
 
 An empty value passes, since the backend creates a setting before its value is entered; a missing required value is
 left to the audit. Settings without a description and the warnings of the audit never block saving.
