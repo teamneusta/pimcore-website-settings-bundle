@@ -15,6 +15,8 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Profiler\BundleBackedPro
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Pimcore\Model\Document\Page;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 
 final class TracingWebsiteSettingReaderTest extends TestCase
 {
@@ -94,6 +96,21 @@ final class TracingWebsiteSettingReaderTest extends TestCase
         $callers = array_column($this->trace->reads(), 'caller');
         self::assertSame('tests/Unit/Profiler/TracingWebsiteSettingReaderTest.php:' . $line, $callers[0]);
         self::assertStringStartsWith('tests/Fixtures/Profiler/BundleBackedProjectReader.php:', (string) $callers[1]);
+    }
+
+    #[Test]
+    public function it_shows_the_template_that_renders_a_read(): void
+    {
+        $twig = new Environment(new ArrayLoader(['page.html.twig' => <<<'TWIG'
+            {{ reader.isEnabled('flag') }}
+            {{ reader.unmarked('flag') }}
+            TWIG]));
+
+        $twig->render('page.html.twig', ['reader' => new BundleBackedProjectReader($this->reader)]);
+
+        $callers = array_column($this->trace->reads(), 'caller');
+        self::assertSame('page.html.twig:1', $callers[0]);
+        self::assertMatchesRegularExpression('#^page\.html\.twig:2 \(via tests/Fixtures/Profiler/BundleBackedProjectReader\.php:\d+\)$#', (string) $callers[1]);
     }
 
     #[Test]

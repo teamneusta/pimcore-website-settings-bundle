@@ -412,7 +412,9 @@ With the Symfony profiler enabled, e.g. in the `dev` environment, the toolbar an
 - the settings read, each once with its description, declared type and format, and the number of reads,
 - every read with its getter or format, language, site and fallback language, the value, and where it was read,
   e.g. `src/Controller/HomeController.php:12` or `home.html.twig:5`; the methods of your own reader marked with
-  [`#[ReadsWebsiteSetting]`](#static-analysis-with-phpstan) are skipped, so their callers are shown,
+  [`#[ReadsWebsiteSetting]`](#static-analysis-with-phpstan) are skipped, so their callers are shown, and a read while
+  a template is rendered, e.g. in a Twig extension, shows the template, e.g.
+  `home.html.twig:5 (via src/Twig/AppExtension.php:20)`,
 - every save and delete through Pimcore, by the writer, the backend, a migration or Pimcore's API, and whether it
   completed; a write that did not complete was rejected, e.g. by the [validation on save](#validation-on-save).
 

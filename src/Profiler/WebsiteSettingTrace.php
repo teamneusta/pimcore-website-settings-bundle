@@ -227,44 +227,65 @@ final class WebsiteSettingTrace implements ResetInterface
     /**
      * Where the setting is read or written, e.g. `src/Controller/HomeController.php:12` or `home.html.twig:5`,
      * skipping the frames of this bundle, Twig, Pimcore's models and events, the event dispatcher
-     * and the methods marked with {@see ReadsWebsiteSetting}.
+     * and the methods marked with {@see ReadsWebsiteSetting}. A read while a template is rendered, e.g. in a Twig
+     * extension, shows the template with the PHP code, e.g. `home.html.twig:5 (via src/Twig/AppExtension.php:20)`.
      */
     private function caller(): ?string
     {
-        $trace = debug_backtrace(\DEBUG_BACKTRACE_PROVIDE_OBJECT | \DEBUG_BACKTRACE_IGNORE_ARGS, 30);
+        $trace = debug_backtrace(\DEBUG_BACKTRACE_PROVIDE_OBJECT | \DEBUG_BACKTRACE_IGNORE_ARGS, 50);
+        $location = null;
 
         foreach ($trace as $i => $frame) {
-            if (!isset($frame['file'], $frame['line']) || $this->isSkipped($frame['file'])) {
+            if (!isset($frame['file'], $frame['line'])) {
                 continue;
             }
 
             // the frame was called from the function of the next frame, e.g. a compiled Twig template
             $function = $trace[$i + 1] ?? [];
+
+            // the code of the compiled template itself, not of Twig's base class; also without cache, when it is eval()'d
             $template = $function['object'] ?? null;
+            // @phpstan-ignore instanceof.internalClass (only the compiled template knows its name and source lines, like for Symfony's dump())
+            if ($template instanceof Template && $template::class === ($function['class'] ?? null)) {
+                return $this->templateLocation($template, $frame['line'], $location);
+            }
+
+            if ($this->isSkipped($frame['file'])) {
+                continue;
+            }
 
             // a project's own reader, e.g. with specialized getters, is skipped like this bundle
             if ($this->readsWebsiteSetting($function)) {
                 continue;
             }
 
-            // @phpstan-ignore instanceof.internalClass (only the compiled template knows its name and source lines, like for Symfony's dump())
-            if (!$template instanceof Template) {
-                return $this->relativePath($frame['file']) . ':' . $frame['line'];
-            }
-
-            $name = $template->getTemplateName(); // @phpstan-ignore method.internalClass (see above)
-
-            // maps the compiled lines to the template lines, from the last to the first, like Twig's errors
-            foreach ($template->getDebugInfo() as $compiledLine => $line) { // @phpstan-ignore method.internalClass (see above)
-                if ($compiledLine <= $frame['line']) {
-                    return $name . ':' . $line;
-                }
-            }
-
-            return $name;
+            // keep looking for a template that renders it
+            $location ??= $this->relativePath($frame['file']) . ':' . $frame['line'];
         }
 
-        return null;
+        return $location;
+    }
+
+    /**
+     * @param string|null $via the PHP code the template called, if it did not read the setting itself
+     */
+    private function templateLocation(Template $template, int $compiledLine, ?string $via): string // @phpstan-ignore parameter.internalClass (see above)
+    {
+        $location = $template->getTemplateName(); // @phpstan-ignore method.internalClass (see above)
+
+        // maps the compiled lines to the template lines, from the last to the first, like Twig's errors
+        foreach ($template->getDebugInfo() as $line => $templateLine) { // @phpstan-ignore method.internalClass (see above)
+            if ($line <= $compiledLine) {
+                $location .= ':' . $templateLine;
+                break;
+            }
+        }
+
+        if (null === $via) {
+            return $location;
+        }
+
+        return $location . ' (via ' . $via . ')';
     }
 
     /**
