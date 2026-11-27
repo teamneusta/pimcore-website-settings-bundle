@@ -56,7 +56,8 @@ final readonly class DefaultedReadTypeExtension implements ExpressionTypeResolve
             return null;
         }
 
-        if (null === $setting = $this->settings->find($read->name)) {
+        // only the settings of the configured enums get their default at runtime
+        if (null === $setting = $this->settings->configured($read->name)) {
             return null;
         }
 

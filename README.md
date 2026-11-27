@@ -576,6 +576,8 @@ and events apply at runtime as well.
 
 A setting with a `default` is never read as `null` (if the getter or format reads its type), so the extension removes
 `null` from the type of its reads, e.g. `int` instead of `?int` for `get(WebsiteSetting::PageSize, new IntValue())`.
+As only the configured enums get their defaults at runtime, it does so only for the settings of the enums configured
+for it.
 This applies to the `WebsiteSettingReader` service and to methods marked with `#[ReadsWebsiteSetting]`, which are
 expected to return what the reader returns; not to `PimcoreWebsiteSettingReader` and
 `Test\InMemoryWebsiteSettingReader`, which apply defaults only with the decorators or the enums. From level 4 on,

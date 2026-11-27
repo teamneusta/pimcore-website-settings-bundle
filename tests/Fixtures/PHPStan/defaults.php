@@ -34,6 +34,8 @@ function defaultedReads(
     assertType('bool', $reader->getBool('legacy_teaser', 'de'));
     assertType('int', $listingReader->getInt(ListingSetting::PageSize));
     assertType('bool', $listingReader->isEnabled(ListingSetting::LegacyTeaser));
+    // read by its value at runtime, like a name, which finds the configured setting
+    assertType('int', $reader->get(UnconfiguredSetting::PageSize, new IntValue()));
 
     // without a default, or not known to get it
     assertType('string|null', $reader->getString(ShopSetting::ShopName));
@@ -41,6 +43,7 @@ function defaultedReads(
     assertType('int|null', $reader->get(ListingSetting::PageSize, $format));
     assertType('int|null', $listingReader->getInt(ListingSetting::LegacyTeaser));
     assertType('int|null', $listingReader->unmarked(ListingSetting::PageSize));
+    assertType('int|null', $reader->get(UnconfiguredSetting::TeaserCount, new IntValue()));
     assertType('int|null', $pimcoreReader->get(ListingSetting::PageSize, new IntValue()));
     assertType('int|null', $inMemoryReader->get(ListingSetting::PageSize, new IntValue()));
 }

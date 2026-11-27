@@ -51,6 +51,15 @@ final class DescribedSettings
             return $name;
         }
 
+        return $this->configured($name);
+    }
+
+    /**
+     * The setting the bundle finds for a name or enum case, null if it is not among the configured enums.
+     * Like at runtime, a case of an enum that is not configured is looked up by its value.
+     */
+    public function configured(string|\BackedEnum $name): ?DescribedWebsiteSetting
+    {
         try {
             return $this->catalog()->find($name);
         } catch (\Throwable) {
