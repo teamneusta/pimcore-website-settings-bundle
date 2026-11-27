@@ -53,7 +53,7 @@ final class PimcoreWebsiteConfigFunctionTest extends KernelTestCase
 
         self::assertSame('fallback', $output);
         self::assertCount(1, $deprecations);
-        self::assertMatchesRegularExpression('/^Since teamneusta\/pimcore-website-settings-bundle 1\.0: Twig Function "pimcore_website_config" is deprecated; use "website_settings" instead in .+ at line 1\.$/', $deprecations[0]);
+        self::assertMatchesRegularExpression('/^Since teamneusta\/pimcore-website-settings-bundle 0\.1: Twig Function "pimcore_website_config" is deprecated; use "website_settings" instead in .+ at line 1\.$/', $deprecations[0]);
     }
 
     #[Test]

@@ -17,7 +17,7 @@ use Twig\TwigFunction;
 final class PimcoreWebsiteConfigExtension extends AbstractExtension
 {
     private const string PACKAGE = 'teamneusta/pimcore-website-settings-bundle';
-    private const string VERSION = '1.0';
+    private const string VERSION = '0.1';
 
     public function __construct(
         private readonly bool $removed,
