@@ -1,5 +1,16 @@
 {% extends '@WebProfiler/Profiler/layout.html.twig' %}
 
+{% block head %}
+    {{ parent() }}
+
+    <style>
+        /* a word of a value breaks only if it does not fit on a line, without the hyphenation of Symfony's break-long-words;
+           without a minimum width the table squeezes the value to a few characters */
+        .website-settings-value { min-width: 14em; overflow-wrap: anywhere; }
+        .website-settings-hints { min-width: 10em; }
+    </style>
+{% endblock %}
+
 {% macro icon() %}
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1"/>
@@ -9,12 +20,19 @@
     </svg>
 {% endmacro %}
 
-{% macro scope(row) %}
-    {%- set parts = [] -%}
+{# the name with the getter and scope below, to save the width of columns #}
+{% macro setting(row) %}
+    {%- set parts = row.getter is defined ? [row.getter] : [] -%}
     {%- if row.language is not null %}{% set parts = parts|merge(['language ' ~ row.language]) %}{% endif -%}
     {%- if row.siteId is not null %}{% set parts = parts|merge(['site ' ~ row.siteId]) %}{% endif -%}
     {%- if row.fallbackLanguage is defined and row.fallbackLanguage is not null %}{% set parts = parts|merge(['fallback ' ~ row.fallbackLanguage]) %}{% endif -%}
-    {{- parts is empty ? '-' : parts|join(', ') -}}
+    <code>{{ row.name }}</code>
+    {%- if parts is not empty %}<div class="text-muted text-small">{{ parts|join(' · ') }}</div>{% endif -%}
+{% endmacro %}
+
+{# a path or class name that breaks after its separators rather than within a word #}
+{% macro breakable(text) %}
+    {{- text|e|replace({'/': '/<wbr>', '\\': '\\<wbr>'})|raw -}}
 {% endmacro %}
 
 {% macro notes(notes) %}
@@ -134,7 +152,7 @@
                                     </td>
                                     <td>{{ setting.declared ?? '-' }}</td>
                                     <td class="text-right">{{ setting.count }}</td>
-                                    <td>{{ _self.notes(setting.notes) }}</td>
+                                    <td class="website-settings-hints">{{ _self.notes(setting.notes) }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -152,10 +170,8 @@
                     <table>
                         <thead>
                             <tr>
-                                <th scope="col" class="key">#</th>
+                                <th scope="col">#</th>
                                 <th scope="col">Setting</th>
-                                <th scope="col">Read with</th>
-                                <th scope="col">Scope</th>
                                 <th scope="col">Value</th>
                                 <th scope="col">Caller</th>
                                 <th scope="col">Hints</th>
@@ -165,12 +181,10 @@
                             {% for read in collector.reads %}
                                 <tr class="status-{{ read.level }}">
                                     <td class="font-normal text-muted nowrap">{{ loop.index }}</td>
-                                    <td><code>{{ read.name }}</code></td>
-                                    <td><code>{{ read.getter }}</code></td>
-                                    <td class="nowrap">{{ _self.scope(read) }}</td>
-                                    <td class="break-long-words">{% if read.value is not null %}<code>{{ read.value }}</code>{% else %}-{% endif %}</td>
-                                    <td class="break-long-words text-small">{{ read.caller ?? '-' }}</td>
-                                    <td>{{ _self.notes(read.notes) }}</td>
+                                    <td>{{ _self.setting(read) }}</td>
+                                    <td class="website-settings-value">{% if read.value is not null %}<code>{{ _self.breakable(read.value) }}</code>{% else %}-{% endif %}</td>
+                                    <td class="text-small">{{ read.caller is not null ? _self.breakable(read.caller) : '-' }}</td>
+                                    <td class="website-settings-hints">{{ _self.notes(read.notes) }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -188,11 +202,10 @@
                     <table>
                         <thead>
                             <tr>
-                                <th scope="col" class="key">#</th>
+                                <th scope="col">#</th>
                                 <th scope="col">Action</th>
                                 <th scope="col">Setting</th>
                                 <th scope="col">Type</th>
-                                <th scope="col">Scope</th>
                                 <th scope="col">Value</th>
                                 <th scope="col">Caller</th>
                                 <th scope="col">Result</th>
@@ -203,11 +216,10 @@
                                 <tr class="status-{{ write.level }}">
                                     <td class="font-normal text-muted nowrap">{{ loop.index }}</td>
                                     <td>{{ write.action }}</td>
-                                    <td><code>{{ write.name }}</code></td>
+                                    <td>{{ _self.setting(write) }}</td>
                                     <td>{{ write.type }}</td>
-                                    <td class="nowrap">{{ _self.scope(write) }}</td>
-                                    <td class="break-long-words"><code>{{ write.value }}</code></td>
-                                    <td class="break-long-words text-small">{{ write.caller ?? '-' }}</td>
+                                    <td class="website-settings-value"><code>{{ _self.breakable(write.value) }}</code></td>
+                                    <td class="text-small">{{ write.caller is not null ? _self.breakable(write.caller) : '-' }}</td>
                                     <td>
                                         {% if write.completed %}
                                             <span class="label status-success">done</span>
