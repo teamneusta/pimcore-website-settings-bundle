@@ -46,7 +46,13 @@
     "symfony/framework-bundle": "^6.4 || ^7.4",
     "symfony/polyfill-php85": "^1.33",
     "symfony/translation": "^6.4 || ^7.4",
-    "teamneusta/pimcore-testing-framework": "^0.15.1"
+    "teamneusta/pimcore-testing-framework": "^0.15.2"
+  },
+  "conflict": {
+    "teamneusta/pimcore-testing-framework": "<0.15.2"
+  },
+  "suggest": {
+    "teamneusta/pimcore-testing-framework": "To set website settings in tests with #[WithWebsiteSetting]"
   },
   "autoload": {
     "psr-4": {

@@ -27,3 +27,4 @@
 - Add `Reader\ReadsWebsiteSetting` to mark the methods of a project's own reader for the PHPStan extension
 - Remove `null` from the type of a read of a setting with a `default` in the PHPStan extension
 - Add a panel to the Symfony profiler with the website settings read and written, and hints from their descriptions
+- Add `Test\WithWebsiteSetting` to store website settings in kernel tests of teamneusta/pimcore-testing-framework

@@ -629,6 +629,46 @@ final class WebsiteSettingTest extends TestCase
 }
 ```
 
+For kernel tests with [teamneusta/pimcore-testing-framework](https://github.com/teamneusta/pimcore-testing-framework)
+(0.15.2 or later), `#[Test\WithWebsiteSetting]` stores a website setting for a test, on the class or the method,
+and restores the previous one afterwards. The type is taken from the description of the setting, or else from the
+value, as in [migrations](#migrations); the value is validated like on save:
+
+```php
+use Neusta\Pimcore\TestingFramework\ConfigurablePimcore;
+use Neusta\Pimcore\WebsiteSettingsBundle\Test\WithWebsiteSetting;
+
+final class CheckoutTest extends KernelTestCase
+{
+    use ConfigurablePimcore;
+
+    #[WithWebsiteSetting(WebsiteSetting::MaxItems, 5)]
+    #[WithWebsiteSetting('greeting', 'Hallo', language: 'de')]
+    public function testTheCartIsLimited(): void
+    {
+        self::bootKernel();
+        // ...
+    }
+}
+```
+
+A value that needs the booted kernel, e.g. an element, is returned by a closure (PHP 8.5) or a callable array like
+`[self::class, 'productFolder']`, called when the test runs. A string is never called, since it may name a function:
+
+```php
+#[WithWebsiteSetting(WebsiteSetting::ProductFolder, [self::class, 'productFolder'])]
+#[WithWebsiteSetting(WebsiteSetting::Imprint, static fn () => Document::getByPath('/en/imprint'))] // PHP 8.5
+public function testTheProductsAreListed(): void
+{
+    // ...
+}
+
+public static function productFolder(): ?DataObject\Folder
+{
+    return DataObject\Folder::getByPath('/products');
+}
+```
+
 ## Contribution
 
 Feel free to open issues for any bug, feature request, or other ideas.

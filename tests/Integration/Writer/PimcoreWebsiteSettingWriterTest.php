@@ -8,6 +8,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Reader\WebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\StringBackedSettingName;
 use Neusta\Pimcore\WebsiteSettingsBundle\Writer\Data;
 use Neusta\Pimcore\WebsiteSettingsBundle\Writer\Identifier;
+use Neusta\Pimcore\WebsiteSettingsBundle\Writer\PimcoreWebsiteSettingWriter;
 use Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSettingWriter;
 use PHPUnit\Framework\Attributes\Test;
@@ -84,6 +85,23 @@ final class PimcoreWebsiteSettingWriterTest extends KernelTestCase
         $this->writer->delete(new Identifier(StringBackedSettingName::Active, null, null));
 
         self::assertNull($this->reader->getBool(StringBackedSettingName::Active));
+    }
+
+    #[Test]
+    public function find_returns_exactly_the_stored_setting(): void
+    {
+        $page = $this->createPage('found');
+        $this->save('flag', Data::bool(true));
+        $this->save('page', Data::document($page), siteId: 3);
+
+        self::assertEquals(new WebsiteSetting(new Identifier('flag', null, null), Data::bool(true)), $this->finder()->find(new Identifier('flag', null, null)));
+        self::assertEquals(new WebsiteSetting(new Identifier('page', 3, null), Data::document($page)), $this->finder()->find(new Identifier('page', 3, null)));
+        self::assertNull($this->finder()->find(new Identifier('page', null, null)));
+    }
+
+    private function finder(): PimcoreWebsiteSettingWriter
+    {
+        return new PimcoreWebsiteSettingWriter();
     }
 
     #[Test]

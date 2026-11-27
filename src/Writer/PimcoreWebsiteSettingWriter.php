@@ -5,6 +5,9 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Writer;
 use Neusta\Pimcore\WebsiteSettingsBundle\Pimcore\PimcoreWebsiteConfig;
 use Neusta\Pimcore\WebsiteSettingsBundle\Pimcore\WebsiteConfig;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
+use Pimcore\Model\Asset;
+use Pimcore\Model\DataObject;
+use Pimcore\Model\Document;
 use Pimcore\Model\Element\ElementInterface;
 use Pimcore\Model\WebsiteSetting as PimcoreWebsiteSetting;
 
@@ -26,6 +29,30 @@ final readonly class PimcoreWebsiteSettingWriter implements WebsiteSettingWriter
     public function exists(Identifier $identifier): bool
     {
         return null !== $this->findExact($identifier);
+    }
+
+    /**
+     * Returns exactly this stored setting, e.g. to restore it later.
+     *
+     * @internal
+     */
+    public function find(Identifier $identifier): ?WebsiteSetting
+    {
+        if (!$setting = $this->findExact($identifier)) {
+            return null;
+        }
+
+        $value = $setting->getData();
+        $data = match (Type::tryFrom($setting->getType() ?? '')) {
+            Type::Bool => Data::bool(null === $value ? null : (bool) $value),
+            Type::Text => Data::text(\is_scalar($value) && !\is_bool($value) ? $value : null),
+            Type::Asset => Data::asset($value instanceof Asset ? $value : null),
+            Type::Document => Data::document($value instanceof Document ? $value : null),
+            Type::Object => Data::object($value instanceof DataObject ? $value : null),
+            null => throw new \InvalidArgumentException(\sprintf('Website setting type "%s" is not supported.', $setting->getType() ?? '')),
+        };
+
+        return new WebsiteSetting($identifier, $data);
     }
 
     #[\Override]
