@@ -422,7 +422,8 @@ Each read gets hints from the description of its setting: rejected reads (e.g. b
 missing required values are errors, deprecated settings and missing values are warnings, and the panel also notes
 settings without description, a default the setting falls back to and settings ignored in the current environment.
 
-Elements are shown as their class, id and path, e.g. `Pimcore\Model\Document\Page #12 /en/home`. The first 1000
+Elements are shown as their class without namespace, id and path, e.g. `Page · #12 · /en/home`; hovering shows the full
+class name. The first 1000
 reads and writes are kept in detail, beyond that they are only counted. Without a profiler, nothing is traced.
 
 ## Migrations

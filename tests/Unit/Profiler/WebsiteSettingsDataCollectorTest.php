@@ -147,7 +147,8 @@ final class WebsiteSettingsDataCollectorTest extends TestCase
         $unserialized = unserialize($serialized);
         self::assertInstanceOf(WebsiteSettingsDataCollector::class, $unserialized);
         self::assertSame($collector->getReads(), $unserialized->getReads());
-        self::assertSame('Pimcore\Model\Document\Page #12 /en/home', $unserialized->getReads()[0]['value']);
+        self::assertSame('Page · #12 · /en/home', $unserialized->getReads()[0]['value']);
+        self::assertSame(Page::class . ' · #12 · /en/home', $unserialized->getReads()[0]['fullValue']);
     }
 
     #[Test]

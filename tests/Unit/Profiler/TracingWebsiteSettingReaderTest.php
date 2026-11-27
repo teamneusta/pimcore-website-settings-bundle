@@ -4,6 +4,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\Profiler;
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Exception\GetterMismatch;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\DateValue;
+use Neusta\Pimcore\WebsiteSettingsBundle\Format\EnumValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntList;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Profiler\TracingWebsiteSettingReader;
@@ -11,6 +12,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Profiler\WebsiteSettingTrace;
 use Neusta\Pimcore\WebsiteSettingsBundle\Test\InMemoryWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ListingSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\IntBackedSettingName;
+use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\ListLayout;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Profiler\BundleBackedProjectReader;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -47,6 +49,7 @@ final class TracingWebsiteSettingReaderTest extends TestCase
             'siteId' => 3,
             'fallbackLanguage' => 'en',
             'value' => '"Shop"',
+            'fullValue' => null,
             'error' => null,
             'caller' => 'tests/Unit/Profiler/TracingWebsiteSettingReaderTest.php:' . $line,
         ]], $this->trace->reads());
@@ -63,24 +66,27 @@ final class TracingWebsiteSettingReaderTest extends TestCase
             ->set(ListingSetting::PageSize, '20')
             ->set('ids', '1,2')
             ->set('since', '2026-11-27')
+            ->set('layout', 'grid')
             ->set('home', $page)
             ->set('missing', null);
 
         $this->reader->get(ListingSetting::PageSize, new IntValue());
         $this->reader->get('ids', new IntList());
         $this->reader->get('since', new DateValue('Y-m-d'));
+        $this->reader->get('layout', new EnumValue(ListLayout::class));
         $this->reader->getDocument('home');
         $this->reader->getBool('missing');
 
         self::assertSame(
             [
-                ['page_size', 'get(IntValue)', '20'],
-                ['ids', 'get(IntList(","))', '[1, 2]'],
-                ['since', 'get(DateValue("Y-m-d"))', (new DateValue('Y-m-d'))->convert('2026-11-27')->format(\DATE_ATOM)],
-                ['home', 'getDocument', 'Pimcore\Model\Document\Page #12 /en/home'],
-                ['missing', 'getBool', 'null'],
+                ['page_size', 'get(IntValue)', '20', null],
+                ['ids', 'get(IntList(","))', '[1, 2]', null],
+                ['since', 'get(DateValue("Y-m-d"))', (new DateValue('Y-m-d'))->convert('2026-11-27')->format(\DATE_ATOM), null],
+                ['layout', 'get(EnumValue(ListLayout))', 'ListLayout::Grid', ListLayout::class . '::Grid'],
+                ['home', 'getDocument', 'Page · #12 · /en/home', Page::class . ' · #12 · /en/home'],
+                ['missing', 'getBool', 'null', null],
             ],
-            array_map(static fn (array $read): array => [$read['name'], $read['getter'], $read['value']], $this->trace->reads()),
+            array_map(static fn (array $read): array => [$read['name'], $read['getter'], $read['value'], $read['fullValue']], $this->trace->reads()),
         );
     }
 

@@ -182,7 +182,7 @@
                                 <tr class="status-{{ read.level }}">
                                     <td class="font-normal text-muted nowrap">{{ loop.index }}</td>
                                     <td>{{ _self.setting(read) }}</td>
-                                    <td class="website-settings-value">{% if read.value is not null %}<code>{{ _self.breakable(read.value) }}</code>{% else %}-{% endif %}</td>
+                                    <td class="website-settings-value">{% if read.value is not null %}<code{% if read.fullValue %} title="{{ read.fullValue }}"{% endif %}>{{ _self.breakable(read.value) }}</code>{% else %}-{% endif %}</td>
                                     <td class="text-small">{{ read.caller is not null ? _self.breakable(read.caller) : '-' }}</td>
                                     <td class="website-settings-hints">{{ _self.notes(read.notes) }}</td>
                                 </tr>
@@ -218,7 +218,7 @@
                                     <td>{{ write.action }}</td>
                                     <td>{{ _self.setting(write) }}</td>
                                     <td>{{ write.type }}</td>
-                                    <td class="website-settings-value"><code>{{ _self.breakable(write.value) }}</code></td>
+                                    <td class="website-settings-value"><code{% if write.fullValue %} title="{{ write.fullValue }}"{% endif %}>{{ _self.breakable(write.value) }}</code></td>
                                     <td class="text-small">{{ write.caller is not null ? _self.breakable(write.caller) : '-' }}</td>
                                     <td>
                                         {% if write.completed %}

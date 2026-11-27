@@ -27,6 +27,7 @@ use Twig\Template;
  *     siteId: int|null,
  *     fallbackLanguage: string|null,
  *     value: string|null,
+ *     fullValue: string|null,
  *     error: string|null,
  *     caller: string|null,
  * }
@@ -37,6 +38,7 @@ use Twig\Template;
  *     language: string|null,
  *     siteId: int|null,
  *     value: string,
+ *     fullValue: string|null,
  *     completed: bool,
  *     caller: string|null,
  * }
@@ -94,13 +96,14 @@ final class WebsiteSettingTrace implements ResetInterface
         }
 
         $caller = $this->caller();
-        $record = static fn (?string $value, ?string $error): array => [
+        $record = static fn (?string $value, ?string $fullValue, ?string $error): array => [
             'name' => $resolvedName,
             'getter' => null === $format ? $getter : \sprintf('%s(%s)', $getter, FormatLabel::of($format)),
             'language' => $language,
             'siteId' => $siteId,
             'fallbackLanguage' => $fallbackLanguage,
             'value' => $value,
+            'fullValue' => $fullValue,
             'error' => $error,
             'caller' => $caller,
         ];
@@ -108,12 +111,13 @@ final class WebsiteSettingTrace implements ResetInterface
         try {
             $value = $read();
         } catch (\Throwable $exception) {
-            $this->reads[] = $record(null, \sprintf('%s: %s', get_debug_type($exception), $exception->getMessage()));
+            $this->reads[] = $record(null, null, \sprintf('%s: %s', get_debug_type($exception), $exception->getMessage()));
 
             throw $exception;
         }
 
-        $this->reads[] = $record(self::describe($value), null);
+        $description = self::describe($value);
+        $this->reads[] = $record($description, self::describeInFull($value, $description), null);
 
         return $value;
     }
@@ -129,13 +133,15 @@ final class WebsiteSettingTrace implements ResetInterface
             return;
         }
 
+        $description = self::describe($setting->getData());
         $this->writes[] = [
             'action' => $action,
             'name' => $setting->getName(),
             'type' => $setting->getType() ?? '',
             'language' => '' === $setting->getLanguage() ? null : $setting->getLanguage(),
             'siteId' => $setting->getSiteId() ?: null,
-            'value' => self::describe($setting->getData()),
+            'value' => $description,
+            'fullValue' => self::describeInFull($setting->getData(), $description),
             'completed' => false,
             'caller' => $this->caller(),
         ];
@@ -196,17 +202,17 @@ final class WebsiteSettingTrace implements ResetInterface
     }
 
     /**
-     * A short text of a value, e.g. `"text"`, `[1, 2]` or `Pimcore\Model\Document\Page #12 /en/home`,
+     * A short text of a value, e.g. `"text"`, `[1, 2]` or `Page · #12 · /en/home`,
      * so the profile keeps no Pimcore element.
      */
-    private static function describe(mixed $value): string
+    private static function describe(mixed $value, bool $fullClassNames = false): string
     {
         if ($value instanceof ElementInterface) {
-            return \sprintf('%s #%s %s', get_debug_type($value), $value->getId(), $value->getRealFullPath());
+            return \sprintf('%s · #%s · %s', self::className($value, $fullClassNames), $value->getId(), $value->getRealFullPath());
         }
 
         if ($value instanceof \UnitEnum) {
-            return $value::class . '::' . $value->name;
+            return self::className($value, $fullClassNames) . '::' . $value->name;
         }
 
         if ($value instanceof \DateTimeInterface) {
@@ -214,14 +220,47 @@ final class WebsiteSettingTrace implements ResetInterface
         }
 
         if (\is_array($value)) {
-            return '[' . implode(', ', array_map(self::describe(...), $value)) . ']';
+            return '[' . implode(', ', array_map(static fn (mixed $item): string => self::describe($item, $fullClassNames), $value)) . ']';
         }
 
-        if (\is_object($value) || \is_resource($value)) {
+        if (\is_object($value)) {
+            return self::className($value, $fullClassNames);
+        }
+
+        if (\is_resource($value)) {
             return get_debug_type($value);
         }
 
         return json_encode($value, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION | \JSON_INVALID_UTF8_SUBSTITUTE) ?: '?';
+    }
+
+    /**
+     * The value with the full class names, e.g. for a tooltip, or null if it is the same as its short description.
+     */
+    private static function describeInFull(mixed $value, string $description): ?string
+    {
+        $full = self::describe($value, true);
+
+        if ($full === $description) {
+            return null;
+        }
+
+        return $full;
+    }
+
+    /**
+     * The class name, by default without its namespace, e.g. `Page` instead of `Pimcore\Model\Document\Page`.
+     */
+    private static function className(object $value, bool $full): string
+    {
+        $class = get_debug_type($value);
+        $position = strrpos($class, '\\');
+
+        if ($full || false === $position) {
+            return $class;
+        }
+
+        return substr($class, $position + 1);
     }
 
     /**
