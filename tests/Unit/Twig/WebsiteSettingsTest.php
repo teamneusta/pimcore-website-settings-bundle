@@ -70,6 +70,18 @@ final class WebsiteSettingsTest extends TestCase
     }
 
     #[Test]
+    public function a_described_setting_that_is_not_localized_is_read_without_language_unless_one_is_given(): void
+    {
+        $reader = self::reader()
+            ->set(ShopSetting::MaxItems, 42)
+            ->set(ShopSetting::MaxItems, 7, language: 'de');
+
+        self::assertSame(42, self::websiteSettings($reader)->get(ShopSetting::MaxItems));
+        self::assertSame('42', self::websiteSettings($reader)->string(ShopSetting::MaxItems));
+        self::assertSame(7, self::websiteSettings($reader)->get(ShopSetting::MaxItems, 'de'));
+    }
+
+    #[Test]
     public function get_reads_the_value_of_a_site(): void
     {
         $reader = self::reader()->set(ShopSetting::MaxItems, 42)->set(ShopSetting::MaxItems, 7, siteId: 3);

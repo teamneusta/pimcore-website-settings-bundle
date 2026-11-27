@@ -188,7 +188,7 @@ final class WebsiteSettingAuditorTest extends TestCase
     public function it_reports_language_values_of_a_setting_that_is_not_localized(): void
     {
         self::assertSame(
-            ['warning: Has values for the languages "de", but is not marked as localized.'],
+            ['error: Has a value (language "de"), but is not marked as localized, so templates do not read it.'],
             self::findingsOf(ShopSetting::MaxItems, [self::row(ShopSetting::MaxItems, 'text', '42', language: 'de')]),
         );
     }
@@ -230,10 +230,10 @@ final class WebsiteSettingAuditorTest extends TestCase
     public function it_names_site_and_language_of_a_row(): void
     {
         self::assertSame(
-            ['error: Has an invalid value (site 3, language "de"): Expected an integer.'],
-            \array_slice(self::findingsOf(ShopSetting::MaxItems, [
-                self::row(ShopSetting::MaxItems, 'text', '42'),
-                self::row(ShopSetting::MaxItems, 'text', 'foo', siteId: 3, language: 'de'),
+            ['error: Has the type "bool" (site 3, language "de"), but "text" is expected.'],
+            \array_slice(self::findingsOf(ShopSetting::ShopName, [
+                self::row(ShopSetting::ShopName, 'text', 'Shop'),
+                self::row(ShopSetting::ShopName, 'bool', true, siteId: 3, language: 'de'),
             ]), 0, 1),
         );
     }

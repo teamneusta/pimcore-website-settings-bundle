@@ -34,6 +34,7 @@ final class ValidateOnSaveListenerTest extends TestCase
         yield 'invalid value' => ['max_items', 'text', 'many', '', 'The website setting "max_items" cannot be saved: has an invalid value: Expected an integer.'];
         yield 'wrong type' => ['max_items', 'bool', '1', '', 'The website setting "max_items" cannot be saved: has the type "bool", but "text" is expected.'];
         yield 'outside of its environments' => ['maintenance_mode', 'bool', '1', '', 'The website setting "maintenance_mode" cannot be saved: is active, but only allowed in the environments "prod" (this is "test").'];
+        yield 'language of a setting that is not localized' => ['max_items', 'text', '42', 'de', 'The website setting "max_items" cannot be saved: has a value (language "de"), but is not marked as localized, so templates do not read it.'];
         yield 'with its scope' => ['shop_name', 'document', '', 'de', 'The website setting "shop_name" cannot be saved: has the type "document" (language "de"), but "text" is expected.'];
     }
 
@@ -50,7 +51,7 @@ final class ValidateOnSaveListenerTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, string, mixed}>
+     * @return iterable<string, array{0: string, 1: string, 2: mixed, 3?: string}>
      */
     public static function acceptedSettings(): iterable
     {
@@ -58,14 +59,16 @@ final class ValidateOnSaveListenerTest extends TestCase
         yield 'empty value of a required setting, the backend creates a setting before its value' => ['max_items', 'text', null];
         yield 'inactive outside of its environments' => ['maintenance_mode', 'bool', ''];
         yield 'undescribed setting' => ['unknown', 'document', 'anything'];
+        yield 'language of a localized setting' => ['shop_name', 'text', 'Laden', 'de'];
+        yield 'language of an undescribed setting' => ['unknown', 'text', 'Hallo', 'de'];
     }
 
     #[Test]
     #[DataProvider('acceptedSettings')]
-    public function it_accepts_a_setting_without_an_error(string $name, string $type, mixed $data): void
+    public function it_accepts_a_setting_without_an_error(string $name, string $type, mixed $data, string $language = ''): void
     {
         $this->expectNotToPerformAssertions();
 
-        self::save($name, $type, $data);
+        self::save($name, $type, $data, $language);
     }
 }

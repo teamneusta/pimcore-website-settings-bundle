@@ -123,8 +123,10 @@ $this->websiteSettings->get('max_items', new IntValue(), siteId: 3);
 
 ### In templates
 
-The Twig function `website_settings()` reads website settings through the reader service, with all its checks,
-in the language of the current request (Pimcore's `LocaleServiceInterface`) unless you pass one:
+The Twig function `website_settings()` reads website settings through the reader service, with all its checks.
+A language you pass is always used, whether the setting is `localized` or not. Without one, a setting is read in the
+language of the current request (Pimcore's `LocaleServiceInterface`), or without language if it is described and
+not `localized`:
 
 ```twig
 {{ website_settings().get('max_items') }}
@@ -364,9 +366,10 @@ e.g. in a deployment or a scheduled check against the production data. Run it in
 | error    | A required setting is not stored or empty.                                                                |
 | error    | A setting is stored with another type, or a value is invalid for its format (`ValueFormat::validate()`).  |
 | error    | A setting is active (a `true` bool or any other value) outside of its `environments`.                     |
+| error    | A setting has values per language, but is not `localized`, so templates do not read them.                 |
 | warning  | An optional setting is not stored or empty, or references a deleted element (naming its `default`).       |
 | warning  | A `deprecated` setting is still stored.                                                                   |
-| warning  | A setting has values per language or site, but is not `localized` or `siteSpecific`.                      |
+| warning  | A setting has values per site, but is not `siteSpecific`.                                                 |
 | warning  | A localized setting has no value for a language of the system settings, on a site or globally.            |
 | warning  | A site-specific setting has values for sites only, so other sites get none.                               |
 | warning  | A stored setting is not described.                                                                        |
@@ -400,7 +403,8 @@ The findings are also available as objects from `Neusta\Pimcore\WebsiteSettingsB
 ### Validation on save
 
 Saving a described setting fails with `Exception\InvalidWebsiteSetting` if the audit would report an error for its
-value: another type, a value that is invalid for its format, or an active value outside of its `environments`.
+value: another type, a value that is invalid for its format, an active value outside of its `environments`, or a
+language for a setting that is not `localized`.
 This applies to every save through Pimcore's `WebsiteSetting::save()`: in the backend, in migrations, in imports and
 with the `WebsiteSettingWriter`. The exception is a Pimcore `ValidationException`, so the backend responds with its
 message. With the Admin UI Classic, the website settings grid then reverts the changes that were not saved,

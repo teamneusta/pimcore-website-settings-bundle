@@ -114,13 +114,9 @@ final readonly class WebsiteSettingAuditor
      */
     private static function auditLanguages(string $name, Setting $metadata, array $rows, array $languages): array
     {
-        $storedLanguages = array_values(array_unique(array_filter(array_map(static fn (WebsiteSettingRow $row): string => $row->language, $rows))));
-
+        // the values per language of a setting that is not localized are reported by the RowAuditor
         if (!$metadata->localized) {
-            return [] === $storedLanguages ? [] : [Finding::warning($name, \sprintf(
-                'Has values for the languages "%s", but is not marked as localized.',
-                implode('", "', $storedLanguages),
-            ))];
+            return [];
         }
 
         // sites without a global row are reported by auditSites()

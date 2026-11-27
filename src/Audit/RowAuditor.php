@@ -46,6 +46,11 @@ final readonly class RowAuditor
             return Finding::error($name, \sprintf('Has the type "%s"%s, but "%s" is expected.', $row->type, $row->where(), $metadata->type->value));
         }
 
+        // templates read a setting that is not localized without language, so they would not find the row
+        if (!$metadata->localized && '' !== $row->language) {
+            return Finding::error($name, \sprintf('Has a value%s, but is not marked as localized, so templates do not read it.', $row->where()));
+        }
+
         if ($this->isActiveOutsideOfItsEnvironments($metadata, $row)) {
             return Finding::error($name, \sprintf(
                 'Is active%s, but only allowed in the environments "%s" (this is "%s").',
