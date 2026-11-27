@@ -310,7 +310,7 @@ with the inner reader and the catalog as arguments:
 services:
     App\WebsiteSetting\LoggingWebsiteSettingReader:
         decorates: neusta_pimcore_website_settings.reader
-        decoration_priority: 5 # above 25: innermost, below 0: outside the getter verification
+        decoration_priority: 5 # above 25: innermost, below 0: outside the getter verification, below -100: outside the profiler
         arguments: ['@.inner', '@neusta_pimcore_website_settings.catalog']
 ```
 
@@ -402,6 +402,25 @@ The endpoint requires a backend user with the permission `website_settings`.
 The format is shown with its arguments, e.g. `ObjectOf(Folder)` or `DateValue("d.m.Y")`; for your own formats,
 the scalar properties are shown. A `TranslatableMessage` without text in the editor's language is reported
 as a finding.
+
+## Symfony profiler
+
+With the Symfony profiler enabled, e.g. in the `dev` environment, the toolbar and the profiler show a
+"Website Settings" panel for each request, and with Symfony 7.3 or later also for a console command run with
+`--profile`. It lists:
+
+- the settings read, each once with its description, declared type and format, and the number of reads,
+- every read with its getter or format, language, site and fallback language, the value, and where it was read,
+  e.g. `src/Controller/HomeController.php:12` or `home.html.twig:5`,
+- every save and delete through Pimcore, by the writer, the backend, a migration or Pimcore's API, and whether it
+  completed; a write that did not complete was rejected, e.g. by the [validation on save](#validation-on-save).
+
+Each read gets hints from the description of its setting: rejected reads (e.g. by the getter verification) and
+missing required values are errors, deprecated settings and missing values are warnings, and the panel also notes
+settings without description, a default the setting falls back to and settings ignored in the current environment.
+
+Elements are shown as their class, id and path, e.g. `Pimcore\Model\Document\Page #12 /en/home`. The first 1000
+reads and writes are kept in detail, beyond that they are only counted. Without a profiler, nothing is traced.
 
 ## Migrations
 

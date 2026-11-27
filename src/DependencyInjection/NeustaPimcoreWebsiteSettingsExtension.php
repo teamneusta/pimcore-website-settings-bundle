@@ -46,6 +46,11 @@ final class NeustaPimcoreWebsiteSettingsExtension extends ConfigurableExtension
             $loader->load('services_validate_on_save.php');
         }
 
+        // removed by the RemoveProfilerServicesPass if there is no profiler
+        $loader->load('services_profiler.php');
+        $container->getDefinition('.neusta_pimcore_website_settings.profiler.data_collector')
+            ->setArgument('$restrictEnvironments', $mergedConfig['restrict_environments']);
+
         // the Admin UI Classic is optional, it is not installable with Pimcore 2026
         $bundles = $container->getParameter('kernel.bundles');
         if (\is_array($bundles) && isset($bundles['PimcoreAdminBundle'])) {

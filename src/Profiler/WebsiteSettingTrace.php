@@ -1,0 +1,292 @@
+<?php declare(strict_types=1);
+
+namespace Neusta\Pimcore\WebsiteSettingsBundle\Profiler;
+
+use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\FormatLabel;
+use Neusta\Pimcore\WebsiteSettingsBundle\Format\ValueFormat;
+use Neusta\Pimcore\WebsiteSettingsBundle\SettingName;
+use Pimcore\Event\WebsiteSettingEvents;
+use Pimcore\Model\Element\ElementInterface;
+use Pimcore\Model\WebsiteSetting as PimcoreWebsiteSetting;
+use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Contracts\Service\ResetInterface;
+use Twig\Environment;
+use Twig\Template;
+
+/**
+ * Records the website settings read and written, as plain strings for the profiler.
+ * Keeps at most {@see self::LIMIT} reads and writes in detail, so a long debug run does not exhaust the memory.
+ *
+ * @internal
+ *
+ * @phpstan-type Read array{
+ *     name: string,
+ *     getter: string,
+ *     language: string|null,
+ *     siteId: int|null,
+ *     fallbackLanguage: string|null,
+ *     value: string|null,
+ *     error: string|null,
+ *     caller: string|null,
+ * }
+ * @phpstan-type Write array{
+ *     action: 'add'|'update'|'delete',
+ *     name: string,
+ *     type: string,
+ *     language: string|null,
+ *     siteId: int|null,
+ *     value: string,
+ *     completed: bool,
+ *     caller: string|null,
+ * }
+ */
+final class WebsiteSettingTrace implements ResetInterface
+{
+    public const LIMIT = 1000;
+
+    /** @var list<Read> */
+    private array $reads = [];
+    private int $readCount = 0;
+
+    /** @var array<int, Write> */
+    private array $writes = [];
+    private int $writeCount = 0;
+
+    /** @var array<int, int> the index of the pending write by the id of the Pimcore model */
+    private array $pendingWrites = [];
+
+    /** @var list<string>|null */
+    private ?array $skippedPaths = null;
+
+    public function __construct(
+        private readonly string $projectDir,
+    ) {
+    }
+
+    /**
+     * Calls the read and records it with its value, or with the exception it throws.
+     *
+     * @template T
+     *
+     * @param ValueFormat<mixed>|null $format
+     * @param \Closure(): T           $read
+     *
+     * @return T
+     */
+    public function read(
+        string|\BackedEnum $name,
+        string $getter,
+        ?ValueFormat $format,
+        ?string $language,
+        ?int $siteId,
+        ?string $fallbackLanguage,
+        \Closure $read,
+    ): mixed {
+        // an int-backed name throws before anything is read, there is nothing to trace
+        $resolvedName = SettingName::resolve($name);
+
+        if (++$this->readCount > self::LIMIT) {
+            return $read();
+        }
+
+        $caller = $this->caller();
+        $record = static fn (?string $value, ?string $error): array => [
+            'name' => $resolvedName,
+            'getter' => null === $format ? $getter : \sprintf('%s(%s)', $getter, FormatLabel::of($format)),
+            'language' => $language,
+            'siteId' => $siteId,
+            'fallbackLanguage' => $fallbackLanguage,
+            'value' => $value,
+            'error' => $error,
+            'caller' => $caller,
+        ];
+
+        try {
+            $value = $read();
+        } catch (\Throwable $exception) {
+            $this->reads[] = $record(null, \sprintf('%s: %s', get_debug_type($exception), $exception->getMessage()));
+
+            throw $exception;
+        }
+
+        $this->reads[] = $record(self::describe($value), null);
+
+        return $value;
+    }
+
+    /**
+     * Records that Pimcore is about to save or delete a setting; it is completed by {@see self::completeWrite()}.
+     *
+     * @param 'add'|'update'|'delete' $action
+     */
+    public function startWrite(PimcoreWebsiteSetting $setting, string $action): void
+    {
+        if (++$this->writeCount > self::LIMIT) {
+            return;
+        }
+
+        $this->writes[] = [
+            'action' => $action,
+            'name' => $setting->getName(),
+            'type' => $setting->getType() ?? '',
+            'language' => '' === $setting->getLanguage() ? null : $setting->getLanguage(),
+            'siteId' => $setting->getSiteId() ?: null,
+            'value' => self::describe($setting->getData()),
+            'completed' => false,
+            'caller' => $this->caller(),
+        ];
+        $this->pendingWrites[spl_object_id($setting)] = array_key_last($this->writes);
+    }
+
+    public function completeWrite(PimcoreWebsiteSetting $setting): void
+    {
+        $id = spl_object_id($setting);
+        if (null === $index = $this->pendingWrites[$id] ?? null) {
+            return;
+        }
+
+        $this->writes[$index]['completed'] = true;
+        unset($this->pendingWrites[$id]);
+    }
+
+    /**
+     * @return list<Read>
+     */
+    public function reads(): array
+    {
+        return $this->reads;
+    }
+
+    /**
+     * The number of reads, including those beyond the limit.
+     */
+    public function readCount(): int
+    {
+        return $this->readCount;
+    }
+
+    /**
+     * @return list<Write>
+     */
+    public function writes(): array
+    {
+        return array_values($this->writes);
+    }
+
+    /**
+     * The number of writes, including those beyond the limit.
+     */
+    public function writeCount(): int
+    {
+        return $this->writeCount;
+    }
+
+    #[\Override]
+    public function reset(): void
+    {
+        $this->reads = [];
+        $this->readCount = 0;
+        $this->writes = [];
+        $this->writeCount = 0;
+        $this->pendingWrites = [];
+    }
+
+    /**
+     * A short text of a value, e.g. `"text"`, `[1, 2]` or `Pimcore\Model\Document\Page #12 /en/home`,
+     * so the profile keeps no Pimcore element.
+     */
+    private static function describe(mixed $value): string
+    {
+        if ($value instanceof ElementInterface) {
+            return \sprintf('%s #%s %s', get_debug_type($value), $value->getId(), $value->getRealFullPath());
+        }
+
+        if ($value instanceof \UnitEnum) {
+            return $value::class . '::' . $value->name;
+        }
+
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format(\DATE_ATOM);
+        }
+
+        if (\is_array($value)) {
+            return '[' . implode(', ', array_map(self::describe(...), $value)) . ']';
+        }
+
+        if (\is_object($value) || \is_resource($value)) {
+            return get_debug_type($value);
+        }
+
+        return json_encode($value, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION | \JSON_INVALID_UTF8_SUBSTITUTE) ?: '?';
+    }
+
+    /**
+     * Where the setting is read or written, e.g. `src/Controller/HomeController.php:12` or `home.html.twig:5`,
+     * skipping the frames of this bundle, Twig, Pimcore's models and events, and the event dispatcher.
+     */
+    private function caller(): ?string
+    {
+        $trace = debug_backtrace(\DEBUG_BACKTRACE_PROVIDE_OBJECT | \DEBUG_BACKTRACE_IGNORE_ARGS, 30);
+
+        foreach ($trace as $i => $frame) {
+            if (!isset($frame['file'], $frame['line']) || $this->isSkipped($frame['file'])) {
+                continue;
+            }
+
+            // the frame was called from the function of the next frame, e.g. a compiled Twig template
+            $template = $trace[$i + 1]['object'] ?? null;
+            // @phpstan-ignore instanceof.internalClass (only the compiled template knows its name and source lines, like for Symfony's dump())
+            if (!$template instanceof Template) {
+                return $this->relativePath($frame['file']) . ':' . $frame['line'];
+            }
+
+            $name = $template->getTemplateName(); // @phpstan-ignore method.internalClass (see above)
+
+            // maps the compiled lines to the template lines, from the last to the first, like Twig's errors
+            foreach ($template->getDebugInfo() as $compiledLine => $line) { // @phpstan-ignore method.internalClass (see above)
+                if ($compiledLine <= $frame['line']) {
+                    return $name . ':' . $line;
+                }
+            }
+
+            return $name;
+        }
+
+        return null;
+    }
+
+    private function isSkipped(string $file): bool
+    {
+        foreach ($this->skippedPaths ??= self::skippedPaths() as $path) {
+            if (str_starts_with($file, $path)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function skippedPaths(): array
+    {
+        $paths = [\dirname(__DIR__) . \DIRECTORY_SEPARATOR];
+        // the directory of WebsiteSettingEvents also holds the trait that dispatches Pimcore's events
+        $classes = [Environment::class, PimcoreWebsiteSetting::class, WebsiteSettingEvents::class, EventDispatcher::class];
+        foreach ($classes as $class) {
+            if (class_exists($class) && false !== $file = (new \ReflectionClass($class))->getFileName()) {
+                $paths[] = \dirname($file) . \DIRECTORY_SEPARATOR;
+            }
+        }
+
+        return $paths;
+    }
+
+    private function relativePath(string $file): string
+    {
+        $prefix = rtrim($this->projectDir, \DIRECTORY_SEPARATOR) . \DIRECTORY_SEPARATOR;
+
+        return str_starts_with($file, $prefix) ? substr($file, \strlen($prefix)) : $file;
+    }
+}

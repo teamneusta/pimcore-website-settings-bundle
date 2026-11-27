@@ -11,7 +11,8 @@ in code, comments, documentation, commit messages or pull requests.
 It gives Pimcore's website settings types, documentation and checks: a typed reader, an attribute that describes
 each setting on a project's own enum, a chain of reader decorators (getter verification, environment restriction,
 events), an audit of the stored settings that also validates them on save, a documentation page in the Pimcore backend,
-helpers to add website settings in migrations and a PHPStan extension that checks the reads while analysing.
+helpers to add website settings in migrations, a panel in the Symfony profiler and a PHPStan extension that checks
+the reads while analysing.
 
 ## Supported versions
 
