@@ -91,11 +91,7 @@ final readonly class PimcoreWebsiteSettingReader implements WebsiteSettingReader
      */
     private function getTypedValue(string $name, Type $expectedType, ?string $language, ?int $siteId, ?string $fallbackLanguage): mixed
     {
-        $resolved = null === $siteId && null === $fallbackLanguage
-            ? $this->resolveFromCache($name, $language)
-            : $this->config->stored($name, $siteId, $language, $fallbackLanguage);
-
-        if (null === $resolved) {
+        if (null === $resolved = $this->resolve($name, $language, $siteId, $fallbackLanguage)) {
             return null;
         }
 
@@ -104,6 +100,29 @@ final readonly class PimcoreWebsiteSettingReader implements WebsiteSettingReader
         }
 
         return $resolved['value'];
+    }
+
+    /**
+     * Without a site, the cached website config resolves the current site like Pimcore does, also in the editmode.
+     *
+     * @return Resolved|null
+     */
+    private function resolve(string $name, ?string $language, ?int $siteId, ?string $fallbackLanguage): ?array
+    {
+        if (null !== $siteId) {
+            return $this->config->stored($name, $siteId, $language, $fallbackLanguage);
+        }
+
+        if (null !== $resolved = $this->resolveFromCache($name, $language)) {
+            return $resolved;
+        }
+
+        // the config of a language also holds the values for all languages, so this falls back like Pimcore's lookup
+        if (null === $fallbackLanguage) {
+            return null;
+        }
+
+        return $this->resolveFromCache($name, $fallbackLanguage);
     }
 
     /**

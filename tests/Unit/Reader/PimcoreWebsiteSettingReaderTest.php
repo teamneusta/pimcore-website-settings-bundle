@@ -20,7 +20,7 @@ use Pimcore\Model\DataObject\Concrete;
 use Pimcore\Model\Document;
 
 /**
- * Covers the cached path only (no $siteId/$fallbackLanguage); the direct path needs a database.
+ * Covers the cached path only (no $siteId); the direct path needs a database.
  *
  * @see \Neusta\Pimcore\WebsiteSettingsBundle\Tests\Integration\Reader\PimcoreWebsiteSettingReaderTest
  */
@@ -65,6 +65,15 @@ final class PimcoreWebsiteSettingReaderTest extends TestCase
     public function getString_keeps_an_empty_text(): void
     {
         self::assertSame('', self::subject(['shop_name' => ''])->getString('shop_name'));
+    }
+
+    #[Test]
+    public function getString_falls_back_to_the_cached_value_of_the_fallback_language(): void
+    {
+        $reader = self::subject(['shop_name@en' => 'Foo Shop', 'shop_name@de' => 'Foo Laden']);
+
+        self::assertSame('Foo Shop', $reader->getString('shop_name', 'fr', fallbackLanguage: 'en'));
+        self::assertSame('Foo Laden', $reader->getString('shop_name', 'de', fallbackLanguage: 'en'));
     }
 
     #[Test]

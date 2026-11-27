@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Pimcore\Model\Asset;
 use Pimcore\Model\DataObject;
 use Pimcore\Model\Document;
+use Pimcore\Model\Site;
 use Pimcore\Test\KernelTestCase;
 
 final class PimcoreWebsiteSettingReaderTest extends KernelTestCase
@@ -41,6 +42,15 @@ final class PimcoreWebsiteSettingReaderTest extends KernelTestCase
         $this->writer = $writer;
     }
 
+    #[\Override]
+    protected function tearDown(): void
+    {
+        // Pimcore has no API to leave a site
+        (new \ReflectionProperty(Site::class, 'currentSite'))->setValue(null, null);
+
+        parent::tearDown();
+    }
+
     #[Test]
     public function getBool_returns_null_for_an_unknown_setting(): void
     {
@@ -56,6 +66,28 @@ final class PimcoreWebsiteSettingReaderTest extends KernelTestCase
 
         self::assertSame('Foo Laden', $this->reader->getString('shop_name', 'de'));
         self::assertSame('Foo Shop', $this->reader->getString('shop_name', 'fr', fallbackLanguage: 'en'));
+    }
+
+    #[Test]
+    public function getString_falls_back_to_another_language_within_the_current_site(): void
+    {
+        $rootId = $this->createPage('site')->getId();
+        self::assertNotNull($rootId);
+
+        $site = new Site();
+        $site->setRootId($rootId);
+        $site->setDomains(['shop.example.com']);
+        $site->save();
+        $siteId = $site->getId();
+        self::assertNotNull($siteId);
+
+        $this->save('shop_name', Data::text('Foo Shop'));
+        $this->save('shop_name', Data::text('Foo Laden'), $siteId, 'de');
+
+        Site::setCurrentSite($site);
+
+        self::assertSame('Foo Laden', $this->reader->getString('shop_name', 'de'));
+        self::assertSame('Foo Laden', $this->reader->getString('shop_name', 'de', fallbackLanguage: 'en'));
     }
 
     #[Test]
