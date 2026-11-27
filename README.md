@@ -147,6 +147,15 @@ Unlike Pimcore's `pimcore_website_config()`, the function applies the defaults, 
 the read event. To determine the current language differently, replace the service
 `neusta_pimcore_website_settings.current_language` with an implementation of `Twig\CurrentLanguage`.
 
+To move templates away from Pimcore's function, deprecate it in favor of `website_settings()`, so each call
+triggers a deprecation when the template is compiled, or remove it, so each call fails then
+(and `bin/console lint:twig` finds it):
+
+```yaml
+neusta_pimcore_website_settings:
+    pimcore_website_config: deprecate # or: remove; default: allow
+```
+
 ## Writing website settings
 
 Inject `Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSettingWriter` (service id `neusta_pimcore_website_settings.writer`):

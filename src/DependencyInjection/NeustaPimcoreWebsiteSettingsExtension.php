@@ -2,6 +2,7 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\DependencyInjection;
 
+use Neusta\Pimcore\WebsiteSettingsBundle\DependencyInjection\CompilerPass\ReplacePimcoreWebsiteConfigFunctionPass;
 use Neusta\Pimcore\WebsiteSettingsBundle\DependencyInjection\CompilerPass\ValidateSettingCatalogPass;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -21,6 +22,7 @@ final class NeustaPimcoreWebsiteSettingsExtension extends ConfigurableExtension
      *     restrict_environments: bool,
      *     events: bool,
      *     validate_on_save: bool,
+     *     pimcore_website_config: 'allow'|'deprecate'|'remove',
      * } $mergedConfig
      */
     #[\Override]
@@ -59,6 +61,9 @@ final class NeustaPimcoreWebsiteSettingsExtension extends ConfigurableExtension
 
         if (\is_array($bundles) && isset($bundles['TwigBundle'])) {
             $loader->load('services_twig.php');
+
+            // a build parameter, only needed to replace Pimcore's Twig function
+            $container->setParameter(ReplacePimcoreWebsiteConfigFunctionPass::MODE_PARAMETER, $mergedConfig['pimcore_website_config']);
         }
 
         $container->getDefinition('neusta_pimcore_website_settings.catalog')
