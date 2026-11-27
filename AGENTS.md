@@ -20,7 +20,8 @@ PHP 8.3 to 8.5, Pimcore 11.5, 12.3 and 2026, Symfony 6.4 and 7.4, see `composer.
 
 - Write PHP 8.3 compatible code, e.g. `(new Foo())->bar()` instead of `new Foo()->bar()`, no property hooks,
   no asymmetric visibility. Functions of newer PHP versions (`array_any()`, `array_first()`, ...) are fine,
-  the Symfony polyfills provide them.
+  the Symfony polyfills provide them; require the polyfill in a version that has the function (e.g.
+  `symfony/polyfill-php85:^1.33` for `array_first()`), since the lowest dependencies may install an older one.
 - Version differences are handled at container build time.
 - The Admin UI Classic integration is optional: it is only registered if `PimcoreAdminBundle` is installed
   (it is not installable with Pimcore 2026).
