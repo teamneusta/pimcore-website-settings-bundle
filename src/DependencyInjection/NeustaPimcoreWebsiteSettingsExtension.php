@@ -14,12 +14,18 @@ use Symfony\Component\HttpKernel\DependencyInjection\ConfigurableExtension;
 final class NeustaPimcoreWebsiteSettingsExtension extends ConfigurableExtension
 {
     /**
-     * @param array<mixed> $mergedConfig
+     * @param array{
+     *     enums: list<string>,
+     *     environments: list<string>,
+     *     verify_getters: bool|null,
+     *     restrict_environments: bool,
+     *     events: bool,
+     *     validate_on_save: bool,
+     * } $mergedConfig
      */
     #[\Override]
     protected function loadInternal(array $mergedConfig, ContainerBuilder $container): void
     {
-        /** @var array{enums: list<string>, environments: list<string>, verify_getters: bool|null, restrict_environments: bool, events: bool, validate_on_save: bool} $mergedConfig */
         $loader = new PhpFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/config'));
 
         $loader->load('services.php');
