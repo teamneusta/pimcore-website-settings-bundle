@@ -97,7 +97,8 @@
                 handler: () => store.reload(),
             }],
             columns: [
-                {text: '', dataIndex: 'status', width: 40, align: 'center', renderer: (value) => statusIcons[value] || ''},
+                // no header for the icons, but a name in the column menu
+                {text: '', menuText: t('status'), dataIndex: 'status', width: 40, align: 'center', renderer: (value) => statusIcons[value] || ''},
                 {text: t('name'), dataIndex: 'name', width: 260},
                 {
                     text: t('type'),
