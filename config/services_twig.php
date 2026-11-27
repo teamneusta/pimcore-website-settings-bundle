@@ -2,6 +2,7 @@
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Twig\CurrentLanguage;
 use Neusta\Pimcore\WebsiteSettingsBundle\Twig\PimcoreCurrentLanguage;
+use Neusta\Pimcore\WebsiteSettingsBundle\Twig\PimcoreWebsiteConfigExtension;
 use Neusta\Pimcore\WebsiteSettingsBundle\Twig\WebsiteSettings;
 use Neusta\Pimcore\WebsiteSettingsBundle\Twig\WebsiteSettingsExtension;
 use Pimcore\Localization\LocaleServiceInterface;
@@ -22,5 +23,10 @@ return static function (ContainerConfigurator $configurator): void {
             ->arg('$reader', service('neusta_pimcore_website_settings.reader'))
             ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'))
             ->arg('$currentLanguage', service('neusta_pimcore_website_settings.current_language')))
+        ->tag('twig.extension');
+
+    // replaces Pimcore's pimcore_website_config() unless it is allowed, see ReplacePimcoreWebsiteConfigFunctionPass
+    $services->set('.neusta_pimcore_website_settings.twig.pimcore_website_config', PimcoreWebsiteConfigExtension::class)
+        ->arg('$removed', false)
         ->tag('twig.extension');
 };
