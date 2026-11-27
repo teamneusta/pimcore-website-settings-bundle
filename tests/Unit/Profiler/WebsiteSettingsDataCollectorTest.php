@@ -110,7 +110,7 @@ final class WebsiteSettingsDataCollectorTest extends TestCase
             [
                 ['maintenance_mode', 'info', ['info: Ignored in the environment "dev", it is only active in: prod.']],
                 ['max_items', 'error', ['error: Required, but no value is stored.']],
-                ['legacy_teaser', 'warning', ['warning: Deprecated: Use the teaser of the category instead.', 'info: Falls back to the default false.']],
+                ['legacy_teaser', 'warning', ['warning: Deprecated: Use the teaser of the category instead.', 'info: Has the default false, used if no value is stored.']],
                 ['undescribed', 'warning', ['info: Not described.', 'warning: No value stored.']],
                 ['shop_name', 'error', [\sprintf('error: Rejected: %s', $collector->getReads()[4]['error'])]],
             ],
