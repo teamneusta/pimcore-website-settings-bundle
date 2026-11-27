@@ -254,11 +254,18 @@ final class WebsiteSettingsDataCollector extends DataCollector implements LateDa
         }
 
         if ($this->isRestricted($metadata)) {
-            $notes[] = ['level' => 'info', 'text' => \sprintf(
+            $text = \sprintf(
                 'Ignored in the environment "%s", it is only active in: %s.',
                 $this->environment,
                 implode(', ', $metadata->environments),
-            )];
+            );
+
+            // the defaults apply outside the environments as well
+            if (null !== $metadata->default) {
+                $text .= \sprintf(' Its default %s is read instead.', self::json($metadata->default));
+            }
+
+            $notes[] = ['level' => 'info', 'text' => $text];
 
             return $notes;
         }
@@ -267,7 +274,7 @@ final class WebsiteSettingsDataCollector extends DataCollector implements LateDa
             // the trace only sees the value returned, not whether the default was used
             $notes[] = ['level' => 'info', 'text' => \sprintf(
                 'Has the default %s, used if no value or an empty text is stored.',
-                json_encode($metadata->default, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
+                self::json($metadata->default),
             )];
         }
 
@@ -350,5 +357,13 @@ final class WebsiteSettingsDataCollector extends DataCollector implements LateDa
         }
 
         return $level;
+    }
+
+    /**
+     * A default as written in PHP code, e.g. "20" for a text or false for a bool.
+     */
+    private static function json(bool|string $default): string
+    {
+        return json_encode($default, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_INVALID_UTF8_SUBSTITUTE | \JSON_THROW_ON_ERROR);
     }
 }

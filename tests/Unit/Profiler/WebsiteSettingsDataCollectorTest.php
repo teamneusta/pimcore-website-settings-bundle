@@ -10,6 +10,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Profiler\WebsiteSettingTrace;
 use Neusta\Pimcore\WebsiteSettingsBundle\Test\InMemoryWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ListingSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Profiler\RestrictedSetting;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -87,6 +88,22 @@ final class WebsiteSettingsDataCollectorTest extends TestCase
                 )),
                 $collector->getReads(),
             ),
+        );
+    }
+
+    #[Test]
+    public function it_names_the_default_read_instead_of_a_restricted_setting(): void
+    {
+        $trace = new WebsiteSettingTrace(\dirname(__DIR__, 3));
+        $reader = new TracingWebsiteSettingReader(new InMemoryWebsiteSettingReader([RestrictedSetting::class]), $trace);
+        $reader->getString(RestrictedSetting::TrackingId);
+
+        $collector = new WebsiteSettingsDataCollector($trace, new SettingCatalog([RestrictedSetting::class]), new IdentityTranslator(), 'dev', true);
+        $collector->lateCollect();
+
+        self::assertSame(
+            ['Ignored in the environment "dev", it is only active in: prod. Its default "none" is read instead.'],
+            array_column($collector->getReads()[0]['notes'], 'text'),
         );
     }
 
