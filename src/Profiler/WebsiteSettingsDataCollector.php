@@ -266,7 +266,7 @@ final class WebsiteSettingsDataCollector extends DataCollector implements LateDa
         if (null !== $metadata->default) {
             // the trace only sees the value returned, not whether the default was used
             $notes[] = ['level' => 'info', 'text' => \sprintf(
-                'Has the default %s, used if no value is stored.',
+                'Has the default %s, used if no value or an empty text is stored.',
                 json_encode($metadata->default, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
             )];
         }

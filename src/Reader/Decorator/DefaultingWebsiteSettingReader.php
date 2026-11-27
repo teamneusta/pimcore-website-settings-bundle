@@ -7,7 +7,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Reader\AbstractWebsiteSettingReaderDeco
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadContext;
 
 /**
- * Returns the default of a described setting if no value is read, converted by the format given to `get()`.
+ * Returns the default of a described setting if no value or an empty text is read, converted by the format given to `get()`.
  *
  * @internal
  */
@@ -23,7 +23,7 @@ final class DefaultingWebsiteSettingReader extends AbstractWebsiteSettingReaderD
     #[\Override]
     protected function afterRead(ReadContext $context, mixed $value): mixed
     {
-        if (null !== $value) {
+        if (!self::isMissing($value)) {
             return $value;
         }
 
@@ -39,5 +39,17 @@ final class DefaultingWebsiteSettingReader extends AbstractWebsiteSettingReaderD
         }
 
         return $default;
+    }
+
+    /**
+     * Pimcore stores a text without value as an empty one, so an empty text is missing as well.
+     */
+    private static function isMissing(mixed $value): bool
+    {
+        if (null === $value) {
+            return true;
+        }
+
+        return '' === $value;
     }
 }

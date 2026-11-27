@@ -39,6 +39,13 @@ final class DefaultingWebsiteSettingReaderTest extends TestCase
     public function it_returns_the_default_for_an_empty_text(): void
     {
         self::assertSame(20, self::reader(['page_size' => ''])->get(ListingSetting::PageSize, new IntValue()));
+        self::assertSame('20', self::reader(['page_size' => ''])->getString(ListingSetting::PageSize));
+    }
+
+    #[Test]
+    public function it_keeps_an_empty_text_without_default(): void
+    {
+        self::assertSame('', self::reader(['shop_name' => ''])->getString(ShopSetting::ShopName));
     }
 
     #[Test]

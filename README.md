@@ -240,7 +240,7 @@ enum WebsiteSetting: string implements DescribedWebsiteSetting
 | `siteSpecific` | Values per site are expected.                                                                 |
 | `required`     | A missing or empty value is an error, there is no fallback.                                   |
 | `environments` | The kernel environments the setting may be active in, empty for all.                          |
-| `default`      | The value read if none is stored, as stored: a bool, or a text (numbers are taken as text).   |
+| `default`      | Read if no value or an empty text is stored: a bool, or a text (numbers are taken as text).   |
 | `deprecated`   | Why the setting should not be used anymore; reading it triggers a deprecation.                |
 
 A `default` must fit the type and the format, e.g. `default: 20` for `new IntValue()`, and is not possible for a
@@ -304,7 +304,7 @@ whether it is read with an enum case or by its name; settings without a descript
 |--------------------------|----------------------------------|-------------------------------------------------------------------------------------------|
 | Getter verification      | `verify_getters` (`kernel.debug`) | Throws `Exception\GetterMismatch` if a setting is read with a getter or format that does not fit its declaration, even if it does not exist. |
 | Event                    | `events` (`true`)                | Dispatches a `Reader\WebsiteSettingReadEvent` with every value read, if anyone listens.   |
-| Defaults                 | always                           | Returns the `default` of a setting if no value is read, also outside of its environments. |
+| Defaults                 | always                           | Returns the `default` of a setting if no value or an empty text is read, also outside of its environments. |
 | Environment restriction  | `restrict_environments` (`true`) | Returns `null` for a setting outside of its `environments` and logs a warning once if a value would have taken effect. |
 | Deprecations             | always                           | Triggers a deprecation when a `deprecated` setting is read.                               |
 
@@ -493,7 +493,7 @@ Adds the website settings "max_items", "shop_name" (language "de"), "legacy_flag
 
 - The type is taken from the `#[Setting]` of a described setting, or else from the value (`bool`, a scalar for
   `text`, or the element). Only an empty value of a setting without description needs `type:`.
-- Without a value, a described setting gets its `default`; pass `''` for an empty text.
+- Without a value, a described setting gets its `default`. An empty text would be read as the default as well.
 - A value that does not fit the type, or that the format of the setting rejects (`ValueFormat::validate()`), throws.
 - `up()` adds a setting only if it is not stored yet for exactly this site and language, so values changed by editors
   are kept. `down()` deletes only the settings that still have the value of the migration, so it keeps values changed
