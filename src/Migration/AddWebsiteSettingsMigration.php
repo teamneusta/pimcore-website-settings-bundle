@@ -40,6 +40,7 @@ abstract class AddWebsiteSettingsMigration extends AbstractMigration
 
     /**
      * Deletes the settings that still have the value of this migration; changed ones are kept.
+     * One stored with the same value before up() cannot be told apart and is deleted as well.
      */
     #[\Override]
     public function down(Schema $schema): void

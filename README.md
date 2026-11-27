@@ -497,7 +497,8 @@ Adds the website settings "max_items", "shop_name" (language "de"), "legacy_flag
 - A value that does not fit the type, or that the format of the setting rejects (`ValueFormat::validate()`), throws.
 - `up()` adds a setting only if it is not stored yet for exactly this site and language, so values changed by editors
   are kept. `down()` deletes only the settings that still have the value of the migration, so it keeps values changed
-  since, and those that were stored with another value before.
+  since, and those that were stored with another value before. A setting that was stored with the same value before
+  cannot be told apart from an added one, so `down()` deletes it as well.
 
 For other cases, e.g. deleting settings or mixing them with other changes, use the trait
 `Migration\MigratesWebsiteSettings` in any migration: it offers `addWebsiteSetting($name, $value, language:, siteId:, type:)`
