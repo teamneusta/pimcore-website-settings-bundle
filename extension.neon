@@ -30,6 +30,11 @@ services:
 			- phpstan.rules.rule
 
 	-
+		class: Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ReadsWebsiteSettingAttributeRule
+		tags:
+			- phpstan.rules.rule
+
+	-
 		class: Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\DefaultedReadTypeExtension
 		tags:
 			- phpstan.broker.expressionTypeResolverExtension

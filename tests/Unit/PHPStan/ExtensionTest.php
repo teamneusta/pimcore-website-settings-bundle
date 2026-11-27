@@ -5,6 +5,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\PHPStan;
 use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\DefaultedReadTypeExtension;
 use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\DescribedSettings;
 use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ForbiddenPimcoreApiRule;
+use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ReadsWebsiteSettingAttributeRule;
 use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ReadWebsiteSettingRule;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use PHPStan\Testing\PHPStanTestCase;
@@ -18,6 +19,7 @@ final class ExtensionTest extends PHPStanTestCase
         $container = self::getContainer();
 
         self::assertCount(1, RegisteredRules::of($container, ReadWebsiteSettingRule::class));
+        self::assertCount(1, RegisteredRules::of($container, ReadsWebsiteSettingAttributeRule::class));
         self::assertCount(1, RegisteredRules::of($container, ForbiddenPimcoreApiRule::class));
         self::assertSame(ShopSetting::MaxItems, $container->getByType(DescribedSettings::class)->find('max_items'));
         self::assertCount(1, array_filter(

@@ -120,20 +120,36 @@ final class DescribedSettings
                     continue;
                 }
 
-                $attributes = (new \ReflectionMethod($candidate, $method))->getAttributes(ReadsWebsiteSetting::class);
-                if ([] === $attributes) {
-                    continue;
-                }
-
                 try {
-                    return $attributes[0]->newInstance();
+                    $attribute = $this->declaredReadsWebsiteSetting($candidate, $method);
                 } catch (\Throwable) {
                     return null;
+                }
+
+                if (null !== $attribute) {
+                    return $attribute;
                 }
             }
         }
 
         return null;
+    }
+
+    /**
+     * The #[ReadsWebsiteSetting] declared on exactly this method, null if there is none.
+     *
+     * @throws \InvalidArgumentException if the attribute is invalid
+     * @throws \ReflectionException      if the method does not exist
+     */
+    public function declaredReadsWebsiteSetting(string $class, string $method): ?ReadsWebsiteSetting
+    {
+        $attributes = (new \ReflectionMethod($class, $method))->getAttributes(ReadsWebsiteSetting::class);
+
+        if ([] === $attributes) {
+            return null;
+        }
+
+        return $attributes[0]->newInstance();
     }
 
     /**
