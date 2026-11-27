@@ -55,6 +55,14 @@ final class ReadWebsiteSettingRuleTest extends RuleTestCase
         ]);
     }
 
+    #[Test]
+    public function it_reports_the_reads_of_an_anonymous_class(): void
+    {
+        $this->analyse([__DIR__ . '/../../Fixtures/PHPStan/anonymous-reader.php'], [
+            ['isEnabled() cannot read the website setting "shop_name", which is declared as type "text".', 33],
+        ]);
+    }
+
     #[\Override]
     public static function getAdditionalConfigFiles(): array
     {

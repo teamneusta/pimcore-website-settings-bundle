@@ -37,10 +37,11 @@ final readonly class ReadsWebsiteSettingAttributeRule implements Rule
         $method = $node->getMethodReflection();
 
         try {
-            $attribute = $this->settings->declaredReadsWebsiteSetting($node->getClassReflection()->getName(), $method->getName());
+            $attribute = $this->settings->declaredReadsWebsiteSetting($node->getClassReflection(), $method->getName());
         } catch (\InvalidArgumentException $exception) {
             return [self::error(\sprintf('The #[ReadsWebsiteSetting] of %s() is invalid: %s', $method->getName(), $exception->getMessage()))];
         } catch (\ReflectionException) {
+            // a method PHPStan knows, but not from the code, e.g. from a stub
             return [];
         }
 

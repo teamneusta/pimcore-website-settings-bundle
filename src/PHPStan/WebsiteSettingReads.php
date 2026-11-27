@@ -60,7 +60,7 @@ final readonly class WebsiteSettingReads
             $attribute = null;
             $nameArgument = self::argument($call, 0, 'name');
         } else {
-            if (null === $attribute = $this->settings->readsWebsiteSetting($callee->getObjectClassNames(), $method)) {
+            if (null === $attribute = $this->settings->readsWebsiteSetting($callee->getObjectClassReflections(), $method)) {
                 return null;
             }
 

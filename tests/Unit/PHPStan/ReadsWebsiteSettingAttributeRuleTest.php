@@ -27,4 +27,12 @@ final class ReadsWebsiteSettingAttributeRuleTest extends RuleTestCase
             ['The #[ReadsWebsiteSetting] of isInvalid() is invalid: Only an asset, document or object is read with a class, not the type "bool".', 20],
         ]);
     }
+
+    #[Test]
+    public function it_reports_invalid_attributes_of_an_anonymous_class(): void
+    {
+        $this->analyse([__DIR__ . '/../../Fixtures/PHPStan/anonymous-reader.php'], [
+            ['The #[ReadsWebsiteSetting] of isInvalid() is invalid: Only an asset, document or object is read with a class, not the type "bool".', 26],
+        ]);
+    }
 }

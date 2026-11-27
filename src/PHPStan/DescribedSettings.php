@@ -7,6 +7,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\Setting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadsWebsiteSetting;
+use PHPStan\Reflection\ClassReflection;
 
 /**
  * Loads the described settings and formats at analysis time, from the classes of the project.
@@ -105,12 +106,12 @@ final class DescribedSettings
      * The #[ReadsWebsiteSetting] of a method of one of the classes, also declared on a parent or an interface;
      * null if there is none (or it is invalid).
      *
-     * @param list<string> $classes
+     * @param list<ClassReflection> $classes
      */
     public function readsWebsiteSetting(array $classes, string $method): ?ReadsWebsiteSetting
     {
         // asked for every method call, also by the type of the reads
-        $key = implode('|', $classes) . '::' . $method;
+        $key = implode('|', array_map(static fn (ClassReflection $class): string => $class->getName(), $classes)) . '::' . $method;
         if (!\array_key_exists($key, $this->readers)) {
             $this->readers[$key] = $this->findReadsWebsiteSetting($classes, $method);
         }
@@ -119,13 +120,33 @@ final class DescribedSettings
     }
 
     /**
-     * @param list<string> $classes
+     * The #[ReadsWebsiteSetting] declared on the method of the class, null if there is none.
+     * Uses PHPStan's reflection, which also knows classes PHP cannot load, like anonymous ones.
+     *
+     * @throws \InvalidArgumentException if the attribute is invalid
+     * @throws \ReflectionException      if the method does not exist
+     */
+    public function declaredReadsWebsiteSetting(ClassReflection $class, string $method): ?ReadsWebsiteSetting
+    {
+        $attributes = $class->getNativeReflection()->getMethod($method)->getAttributes(ReadsWebsiteSetting::class);
+
+        if ([] === $attributes) {
+            return null;
+        }
+
+        $attribute = $attributes[0]->newInstance();
+
+        return $attribute instanceof ReadsWebsiteSetting ? $attribute : null;
+    }
+
+    /**
+     * @param list<ClassReflection> $classes
      */
     private function findReadsWebsiteSetting(array $classes, string $method): ?ReadsWebsiteSetting
     {
         foreach ($classes as $class) {
-            foreach (self::withAncestors($class) as $candidate) {
-                if (!method_exists($candidate, $method)) {
+            foreach ([$class, ...$class->getParents(), ...array_values($class->getInterfaces())] as $candidate) {
+                if (!$candidate->hasNativeMethod($method)) {
                     continue;
                 }
 
@@ -142,35 +163,6 @@ final class DescribedSettings
         }
 
         return null;
-    }
-
-    /**
-     * The #[ReadsWebsiteSetting] declared on exactly this method, null if there is none.
-     *
-     * @throws \InvalidArgumentException if the attribute is invalid
-     * @throws \ReflectionException      if the method does not exist
-     */
-    public function declaredReadsWebsiteSetting(string $class, string $method): ?ReadsWebsiteSetting
-    {
-        $attributes = (new \ReflectionMethod($class, $method))->getAttributes(ReadsWebsiteSetting::class);
-
-        if ([] === $attributes) {
-            return null;
-        }
-
-        return $attributes[0]->newInstance();
-    }
-
-    /**
-     * @return list<string> the class, its parents and its interfaces
-     */
-    private static function withAncestors(string $class): array
-    {
-        try {
-            return [$class, ...array_values(class_parents($class) ?: []), ...array_values(class_implements($class) ?: [])];
-        } catch (\Throwable) {
-            return [];
-        }
     }
 
     private function catalog(): SettingCatalog
