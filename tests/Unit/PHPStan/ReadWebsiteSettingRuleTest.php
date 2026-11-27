@@ -6,6 +6,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\DescribedSettings;
 use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ReadWebsiteSettingRule;
 use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\WebsiteSettingReads;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\PHPStan\ElementSetting;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\Test;
@@ -20,7 +21,7 @@ final class ReadWebsiteSettingRuleTest extends RuleTestCase
     #[\Override]
     protected function getRule(): Rule
     {
-        $settings = new DescribedSettings([ShopSetting::class]);
+        $settings = new DescribedSettings([ShopSetting::class, ElementSetting::class]);
 
         return new ReadWebsiteSettingRule(new WebsiteSettingReads($settings), $settings);
     }
@@ -45,10 +46,12 @@ final class ReadWebsiteSettingRuleTest extends RuleTestCase
     public function it_reports_the_reads_of_methods_marked_as_reads(): void
     {
         $this->analyse([__DIR__ . '/../../Fixtures/PHPStan/own-reader.php'], [
-            ['isEnabled() cannot read the website setting "shop_name", which is declared as type "text".', 19],
-            ['getInt() with the format "' . self::FORMAT . 'IntValue" cannot read the website setting "shop_name", which is declared as type "text".', 20],
-            ['getInt() with the format "' . self::FORMAT . 'IntValue" cannot read the website setting "maintenance_mode", which is declared as type "bool".', 21],
-            ['getTypedDocument() cannot read the website setting "product_folder", which is declared as type "object" with the format "' . self::FORMAT . 'ObjectOf".', 22],
+            ['isEnabled() cannot read the website setting "shop_name", which is declared as type "text".', 22],
+            ['getInt() with the format "' . self::FORMAT . 'IntValue" cannot read the website setting "shop_name", which is declared as type "text".', 23],
+            ['getInt() with the format "' . self::FORMAT . 'IntValue" cannot read the website setting "maintenance_mode", which is declared as type "bool".', 24],
+            ['getTypedDocument() cannot read the website setting "product_folder", which is declared as type "object" with the format "' . self::FORMAT . 'ObjectOf".', 25],
+            ['getTypedObject() cannot read the website setting "product_folder" as "Pimcore\Model\DataObject\Concrete", it is declared with the format "ObjectOf(Folder)".', 32],
+            ['getTypedObject() cannot read the website setting "product_folder" as "Pimcore\Model\DataObject\Concrete", it is declared with the format "ObjectOf(Folder)".', 33],
         ]);
     }
 

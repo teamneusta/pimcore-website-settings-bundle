@@ -6,6 +6,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadsWebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
+use Pimcore\Model\DataObject;
 use Pimcore\Model\Document;
 
 /**
@@ -24,6 +25,12 @@ interface OwnReader
      */
     #[ReadsWebsiteSetting(Type::Document)]
     public function getTypedDocument(ShopSetting $setting, string $type, ?\Stringable $locale = null): ?Document;
+
+    /**
+     * @param class-string<DataObject> $class
+     */
+    #[ReadsWebsiteSetting(Type::Object, classParameter: 'class')]
+    public function getTypedObject(ShopSetting|ElementSetting $setting, string $class, ?\Stringable $locale = null): ?DataObject;
 
     public function unmarked(ShopSetting $setting): mixed;
 }

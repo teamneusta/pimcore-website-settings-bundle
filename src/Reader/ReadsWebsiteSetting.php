@@ -25,13 +25,25 @@ final readonly class ReadsWebsiteSetting
     public ?ValueFormat $format;
 
     /**
-     * @param Type|null               $type   the type the method reads, like a getter; not needed with a format
-     * @param ValueFormat<mixed>|null $format the format the method reads with, like {@see WebsiteSettingReader::get()}
-     *
-     * @throws \InvalidArgumentException if neither is given, or the format does not read the type
+     * The parameter of the method that takes the class of the element it reads, null if it has none.
      */
-    public function __construct(?Type $type = null, ?ValueFormat $format = null)
+    public ?string $classParameter;
+
+    /**
+     * @param Type|null               $type           the type the method reads, like a getter; not needed with a format
+     * @param ValueFormat<mixed>|null $format         the format the method reads with, like {@see WebsiteSettingReader::get()}
+     * @param string|null             $classParameter the parameter that takes the class of the asset, document or object
+     *                                                the method reads, e.g. `type` of `getTypedDocument($setting, $type)`
+     *
+     * @throws \InvalidArgumentException if neither type nor format is given, the format does not read the type,
+     *                                   or a class parameter is given with a format or for a type that is no element
+     */
+    public function __construct(?Type $type = null, ?ValueFormat $format = null, ?string $classParameter = null)
     {
+        if (null !== $classParameter && null !== $format) {
+            throw new \InvalidArgumentException('The format gives the class already, the method needs no class parameter.');
+        }
+
         if (null !== $format) {
             if (null !== $type && $type !== $format->type()) {
                 throw new \InvalidArgumentException(\sprintf('The format reads the type "%s", not "%s".', $format->type()->value, $type->value));
@@ -44,7 +56,12 @@ final readonly class ReadsWebsiteSetting
             throw new \InvalidArgumentException('Give the type or the format the method reads.');
         }
 
+        if (null !== $classParameter && !\in_array($type, [Type::Asset, Type::Document, Type::Object], true)) {
+            throw new \InvalidArgumentException(\sprintf('Only an asset, document or object is read with a class, not the type "%s".', $type->value));
+        }
+
         $this->type = $type;
         $this->format = $format;
+        $this->classParameter = $classParameter;
     }
 }

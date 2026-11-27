@@ -2,6 +2,7 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\PHPStan;
 
+use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\FormatLabel;
 use Neusta\Pimcore\WebsiteSettingsBundle\Exception\GetterMismatch;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\Setting;
@@ -87,11 +88,41 @@ final readonly class ReadWebsiteSettingRule implements Rule
             ));
         }
 
-        if ($context->fits($declared)) {
+        if (!$context->fits($declared)) {
+            return self::mismatchError(GetterMismatch::forRead($context, $declared)->getMessage());
+        }
+
+        return $this->classMismatch($call, $scope, $read, $setting, $declared);
+    }
+
+    /**
+     * A typed getter that reads another class than declared; a setting declared without a class fits any.
+     */
+    private function classMismatch(MethodCall $call, Scope $scope, ReadCall $read, DescribedWebsiteSetting $setting, Setting $declared): ?IdentifierRuleError
+    {
+        if (null === $declared->format) {
             return null;
         }
 
-        return self::mismatchError(GetterMismatch::forRead($context, $declared)->getMessage());
+        if (null === $class = WebsiteSettingReads::readClass($call, $scope, $read)) {
+            return null;
+        }
+
+        if (null === $format = $this->reads->classFormat($declared->type, $class)) {
+            return null;
+        }
+
+        if ($format->accepts($declared->format)) {
+            return null;
+        }
+
+        return self::mismatchError(\sprintf(
+            '%s() cannot read the website setting "%s" as "%s", it is declared with the format "%s".',
+            $read->method,
+            SettingName::resolve($setting),
+            $class,
+            FormatLabel::of($declared->format),
+        ));
     }
 
     private static function mismatchError(string $message): IdentifierRuleError

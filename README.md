@@ -556,8 +556,19 @@ interface ShopSettingReader
 
     #[ReadsWebsiteSetting(format: new IntValue())]
     public function getInt(ShopSetting $setting, ?Locale $locale = null): ?int;
+
+    /**
+     * @param class-string<Document> $type
+     */
+    #[ReadsWebsiteSetting(Type::Document, classParameter: 'type')]
+    public function getTypedDocument(ShopSetting $setting, string $type, ?Locale $locale = null): ?Document;
 }
 ```
+
+A method that takes the class of the asset, document or object it reads names that parameter as `classParameter`.
+For a setting declared with `AssetOf`, `DocumentOf` or `ObjectOf`, a call with a class name, e.g.
+`getTypedDocument(ShopSetting::Imprint, Page::class)`, must then read the declared class or a parent class of it,
+as with `get()` and `new DocumentOf(Page::class)`. A setting declared by its type only fits any class.
 
 The attribute only informs the static analysis; implement the methods with the `WebsiteSettingReader`, so its checks
 and events apply at runtime as well.

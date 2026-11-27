@@ -2,6 +2,9 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\PHPStan;
 
+use Neusta\Pimcore\WebsiteSettingsBundle\Format\AssetOf;
+use Neusta\Pimcore\WebsiteSettingsBundle\Format\DocumentOf;
+use Neusta\Pimcore\WebsiteSettingsBundle\Format\ObjectOf;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\ValueFormat;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadContext;
@@ -98,6 +101,53 @@ final readonly class WebsiteSettingReads
         return new ReadContext($name, $read->method, $format->type(), $format, $setting);
     }
 
+    /**
+     * The element class a marked method reads, e.g. `Page` of `getTypedDocument($setting, Page::class)`;
+     * null if the method takes no class or the argument is not a single class name.
+     */
+    public static function readClass(MethodCall $call, Scope $scope, ReadCall $read): ?string
+    {
+        if (null === $parameter = $read->attribute?->classParameter) {
+            return null;
+        }
+
+        $position = self::parameterPosition($scope, $scope->getType($call->var), $read->method, $parameter);
+        if (null === $position) {
+            return null;
+        }
+
+        if (null === $argument = self::argument($call, $position, $parameter)) {
+            return null;
+        }
+
+        if (1 !== \count($classes = $scope->getType($argument->value)->getConstantStrings())) {
+            return null;
+        }
+
+        return $classes[0]->getValue();
+    }
+
+    /**
+     * The format that reads an element of the class, e.g. `DocumentOf(Page)`; null if it cannot be created.
+     *
+     * @return ValueFormat<mixed>|null
+     */
+    public function classFormat(SettingType $type, string $class): ?ValueFormat
+    {
+        $format = match ($type) {
+            SettingType::Asset => AssetOf::class,
+            SettingType::Document => DocumentOf::class,
+            SettingType::Object => ObjectOf::class,
+            default => null,
+        };
+
+        if (null === $format) {
+            return null;
+        }
+
+        return $this->settings->format($format, [$class]);
+    }
+
     public static function argument(MethodCall $call, int $position, ?string $name): ?Arg
     {
         foreach ($call->getArgs() as $index => $argument) {
@@ -121,6 +171,19 @@ final readonly class WebsiteSettingReads
     {
         return \array_key_exists($method, self::GETTERS)
             && (new ObjectType(WebsiteSettingReader::class))->isSuperTypeOf($callee)->yes();
+    }
+
+    private static function parameterPosition(Scope $scope, Type $callee, string $method, string $name): ?int
+    {
+        foreach ($scope->getMethodReflection($callee, $method)?->getVariants() ?? [] as $variant) {
+            foreach ($variant->getParameters() as $position => $parameter) {
+                if ($name === $parameter->getName()) {
+                    return $position;
+                }
+            }
+        }
+
+        return null;
     }
 
     private static function firstParameterName(Scope $scope, Type $callee, string $method): ?string
