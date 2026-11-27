@@ -385,7 +385,9 @@ With the Admin UI Classic (Pimcore 11 and 12), editors with the permission `webs
 "Website Settings Documentation" in the "Settings" menu, below "Website Settings". It lists every setting with its
 type and format, whether it is required, localized or site-specific, its default, its environments, the stored
 languages and sites, the description in the editor's language (marked if deprecated) and the findings of the audit,
-grouped by `group`.
+grouped by `group`. Columns that no setting uses are hidden, e.g. the environments if no setting is restricted;
+the columns about languages and sites only if no setting is localized or site-specific and none is stored for a
+language or site either. The column menu shows them again.
 
 The page needs the assets of the bundle (`bin/console assets:install`) and reads a JSON endpoint at
 `/admin/neusta/website-settings/docs`. Pimcore loads its route automatically from `config/pimcore/routing.php`;

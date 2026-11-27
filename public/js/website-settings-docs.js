@@ -13,6 +13,19 @@
         error: '<span style="color: #c62828;">&#10006;</span>',
     };
 
+    // the columns that are hidden if no setting has a value in one of the fields
+    const optionalColumns = {
+        required: ['required'],
+        default: ['default'],
+        localized: ['localized', 'languages'],
+        siteSpecific: ['siteSpecific', 'sites'],
+        environments: ['environments'],
+        languages: ['localized', 'languages'],
+        sites: ['siteSpecific', 'sites'],
+    };
+
+    const hasValue = (value) => (Array.isArray(value) ? value.length > 0 : Boolean(value));
+
     // Pimcore has no translations for yes and no
     const yesNo = (value) => (value ? '&#10004;' : '&ndash;');
     const list = (value) => Ext.String.htmlEncode((value || []).join(', '));
@@ -93,19 +106,20 @@
                     renderer: (value, meta, record) => Ext.String.htmlEncode(value)
                         + (record.get('format') ? ' <small>(' + Ext.String.htmlEncode(record.get('format')) + ')</small>' : ''),
                 },
-                {text: t('neusta_website_settings_docs_required'), dataIndex: 'required', width: 90, renderer: yesNo},
-                {text: t('neusta_website_settings_docs_default'), dataIndex: 'default', width: 100, renderer: (value) => Ext.String.htmlEncode(value)},
-                {text: t('neusta_website_settings_docs_localized'), dataIndex: 'localized', width: 100, renderer: yesNo},
-                {text: t('neusta_website_settings_docs_site_specific'), dataIndex: 'siteSpecific', width: 110, renderer: yesNo},
+                {text: t('neusta_website_settings_docs_required'), dataIndex: 'required', itemId: 'required', width: 90, renderer: yesNo},
+                {text: t('neusta_website_settings_docs_default'), dataIndex: 'default', itemId: 'default', width: 100, renderer: (value) => Ext.String.htmlEncode(value)},
+                {text: t('neusta_website_settings_docs_localized'), dataIndex: 'localized', itemId: 'localized', width: 100, renderer: yesNo},
+                {text: t('neusta_website_settings_docs_site_specific'), dataIndex: 'siteSpecific', itemId: 'siteSpecific', width: 110, renderer: yesNo},
                 {
                     text: t('neusta_website_settings_docs_environments'),
                     dataIndex: 'environments',
+                    itemId: 'environments',
                     width: 120,
                     // an empty list means the setting is allowed in every environment
                     renderer: (value) => ((value || []).length ? list(value) : '&ndash;'),
                 },
-                {text: t('languages'), dataIndex: 'languages', width: 100, renderer: list},
-                {text: t('sites'), dataIndex: 'sites', width: 80, renderer: list},
+                {text: t('languages'), dataIndex: 'languages', itemId: 'languages', width: 100, renderer: list},
+                {text: t('sites'), dataIndex: 'sites', itemId: 'sites', width: 80, renderer: list},
                 {
                     text: t('description'),
                     dataIndex: 'description',
@@ -124,6 +138,15 @@
                     renderer: (value) => (value || []).map((finding) => Ext.String.htmlEncode(finding)).join('<br>'),
                 },
             ],
+        });
+
+        // columns without a value only take space, they stay available in the column menu
+        store.on('load', (loadedStore, records) => {
+            Object.entries(optionalColumns).forEach(([column, fields]) => {
+                const used = (records || []).some((record) => fields.some((field) => hasValue(record.get(field))));
+
+                panel.down('#' + column).setHidden(!used);
+            });
         });
 
         const tabPanel = Ext.getCmp('pimcore_panel_tabs');
