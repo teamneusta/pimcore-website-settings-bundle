@@ -23,3 +23,4 @@
 - Add a PHPStan extension that reports reads with a getter or format that does not fit the description of a setting,
   reads of deprecated settings and names backed by int, and optionally the use of Pimcore's API for website settings
 - Add `Reader\ReadsWebsiteSetting` to mark the methods of a project's own reader for the PHPStan extension
+- Remove `null` from the type of a read of a setting with a `default` in the PHPStan extension

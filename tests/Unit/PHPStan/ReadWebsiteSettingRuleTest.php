@@ -4,6 +4,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Tests\Unit\PHPStan;
 
 use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\DescribedSettings;
 use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ReadWebsiteSettingRule;
+use Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\WebsiteSettingReads;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -19,7 +20,9 @@ final class ReadWebsiteSettingRuleTest extends RuleTestCase
     #[\Override]
     protected function getRule(): Rule
     {
-        return new ReadWebsiteSettingRule(new DescribedSettings([ShopSetting::class]));
+        $settings = new DescribedSettings([ShopSetting::class]);
+
+        return new ReadWebsiteSettingRule(new WebsiteSettingReads($settings), $settings);
     }
 
     #[Test]

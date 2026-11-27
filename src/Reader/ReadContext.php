@@ -64,6 +64,21 @@ final readonly class ReadContext
     }
 
     /**
+     * Whether a missing value is read as the declared default: the getter or format reads the declared type.
+     *
+     * @internal
+     */
+    public function receivesDefault(Setting $declared): bool
+    {
+        if (null === $declared->default) {
+            return false;
+        }
+
+        // a getter of another type cannot return the default
+        return $declared->type === $this->type;
+    }
+
+    /**
      * An attribute of the setting, e.g. one of the project; null if it is not described or has none.
      *
      * @template T of object

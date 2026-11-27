@@ -4,6 +4,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\PHPStan;
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\ValueFormat;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\Setting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadsWebsiteSetting;
 
@@ -15,6 +16,9 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadsWebsiteSetting;
 final class DescribedSettings
 {
     private ?SettingCatalog $catalog = null;
+
+    /** @var array<string, ReadsWebsiteSetting|null> by the classes and the method */
+    private array $readers = [];
 
     /**
      * @param list<string> $enums the enums to find a setting by its name in, as configured in the bundle
@@ -56,6 +60,19 @@ final class DescribedSettings
     }
 
     /**
+     * The description of a setting, null if it is invalid.
+     */
+    public function metadata(DescribedWebsiteSetting $setting): ?Setting
+    {
+        try {
+            return $setting->metadata();
+        } catch (\Throwable) {
+            // reported when the container is built
+            return null;
+        }
+    }
+
+    /**
      * Creates a format from the arguments of its constructor, null if that fails.
      *
      * @param array<int|string, mixed> $arguments
@@ -82,6 +99,20 @@ final class DescribedSettings
      * @param list<string> $classes
      */
     public function readsWebsiteSetting(array $classes, string $method): ?ReadsWebsiteSetting
+    {
+        // asked for every method call, also by the type of the reads
+        $key = implode('|', $classes) . '::' . $method;
+        if (!\array_key_exists($key, $this->readers)) {
+            $this->readers[$key] = $this->findReadsWebsiteSetting($classes, $method);
+        }
+
+        return $this->readers[$key];
+    }
+
+    /**
+     * @param list<string> $classes
+     */
+    private function findReadsWebsiteSetting(array $classes, string $method): ?ReadsWebsiteSetting
     {
         foreach ($classes as $class) {
             foreach (self::withAncestors($class) as $candidate) {

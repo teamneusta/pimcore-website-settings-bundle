@@ -13,6 +13,8 @@ parameters:
 	excludePaths:
 		- tests/app/config/reference.php (?)
 		- tests/app/var (?)
+		# asserts the types with the extension of the bundle, which is only loaded in its tests
+		- tests/Fixtures/PHPStan/defaults.php
 
 	bootstrapFiles:
 		- vendor/pimcore/pimcore/stubs/dynamic-constants.php

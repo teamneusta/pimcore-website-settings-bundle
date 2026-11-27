@@ -23,10 +23,12 @@ final class DefaultingWebsiteSettingReader extends AbstractWebsiteSettingReaderD
     #[\Override]
     protected function afterRead(ReadContext $context, mixed $value): mixed
     {
-        $metadata = $context->metadata();
+        if (null !== $value) {
+            return $value;
+        }
 
-        // a getter of another type cannot return the default
-        if (null !== $value || null === $metadata?->default || $metadata->type !== $context->type) {
+        $metadata = $context->metadata();
+        if (null === $metadata || !$context->receivesDefault($metadata)) {
             return $value;
         }
 

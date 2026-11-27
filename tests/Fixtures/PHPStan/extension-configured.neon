@@ -5,4 +5,5 @@ parameters:
 	neustaWebsiteSettings:
 		enums:
 			- Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ShopSetting
+			- Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ListingSetting
 		forbidPimcoreApi: true

@@ -22,9 +22,17 @@ services:
 			enums: %neustaWebsiteSettings.enums%
 
 	-
+		class: Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\WebsiteSettingReads
+
+	-
 		class: Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ReadWebsiteSettingRule
 		tags:
 			- phpstan.rules.rule
+
+	-
+		class: Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\DefaultedReadTypeExtension
+		tags:
+			- phpstan.broker.expressionTypeResolverExtension
 
 	-
 		class: Neusta\Pimcore\WebsiteSettingsBundle\PHPStan\ForbiddenPimcoreApiRule
