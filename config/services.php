@@ -33,12 +33,13 @@ return static function (ContainerConfigurator $configurator): void {
         ->arg('$config', service('.neusta_pimcore_website_settings.website_config'));
     $services->alias(WebsiteSettingReader::class, 'neusta_pimcore_website_settings.reader');
 
-    // within the environment restriction (20), so a restricted setting falls back to its default
+    // outside the environment restriction (20), so a restricted setting falls back to its default
     $services->set('.neusta_pimcore_website_settings.reader.defaults', DefaultingWebsiteSettingReader::class)
         ->decorate('neusta_pimcore_website_settings.reader', priority: 15)
         ->arg('$inner', service('.inner'))
         ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'));
 
+    // the innermost decorator, so reading a deprecated setting triggers it also outside its environments
     $services->set('.neusta_pimcore_website_settings.reader.deprecations', DeprecationTriggeringWebsiteSettingReader::class)
         ->decorate('neusta_pimcore_website_settings.reader', priority: 25)
         ->arg('$inner', service('.inner'))

@@ -9,7 +9,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 return static function (ContainerConfigurator $configurator): void {
     $services = $configurator->services();
 
-    // the innermost decorator, so the others see the restricted value
+    // inside the defaults (15) and the events (10), so they see the restricted value
     $services->set('.neusta_pimcore_website_settings.reader.restrict_environments', EnvironmentRestrictingWebsiteSettingReader::class)
         ->decorate('neusta_pimcore_website_settings.reader', priority: 20)
         ->arg('$inner', service('.inner'))
