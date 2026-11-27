@@ -7,6 +7,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Format\DateValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\EnumValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntList;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
+use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog;
 use Neusta\Pimcore\WebsiteSettingsBundle\Profiler\TracingWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Profiler\WebsiteSettingTrace;
 use Neusta\Pimcore\WebsiteSettingsBundle\Test\InMemoryWebsiteSettingReader;
@@ -14,6 +15,9 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ListingSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\IntBackedSettingName;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\ListLayout;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Profiler\BundleBackedProjectReader;
+use Neusta\Pimcore\WebsiteSettingsBundle\Twig\CurrentLanguage;
+use Neusta\Pimcore\WebsiteSettingsBundle\Twig\WebsiteSettings;
+use Neusta\Pimcore\WebsiteSettingsBundle\Twig\WebsiteSettingsExtension;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Pimcore\Model\Document\Page;
@@ -117,6 +121,23 @@ final class TracingWebsiteSettingReaderTest extends TestCase
         $callers = array_column($this->trace->reads(), 'caller');
         self::assertSame('page.html.twig:1', $callers[0]);
         self::assertMatchesRegularExpression('#^page\.html\.twig:2 \(via tests/Fixtures/Profiler/BundleBackedProjectReader\.php:\d+\)$#', (string) $callers[1]);
+    }
+
+    #[Test]
+    public function it_shows_the_template_for_a_read_with_the_twig_function(): void
+    {
+        $this->settings->set(ListingSetting::PageSize, '20');
+        $currentLanguage = self::createStub(CurrentLanguage::class);
+        $websiteSettings = new WebsiteSettings($this->reader, new SettingCatalog([ListingSetting::class]), $currentLanguage);
+        $twig = new Environment(new ArrayLoader(['page.html.twig' => <<<'TWIG'
+            {{ website_settings().get('page_size') }}
+            {{ website_settings().string('page_size') }}
+            TWIG]));
+        $twig->addExtension(new WebsiteSettingsExtension($websiteSettings));
+
+        $twig->render('page.html.twig');
+
+        self::assertSame(['page.html.twig:1', 'page.html.twig:2'], array_column($this->trace->reads(), 'caller'));
     }
 
     #[Test]
