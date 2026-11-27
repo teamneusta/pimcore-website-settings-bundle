@@ -93,9 +93,19 @@ final class WebsiteSettingsDataCollector extends DataCollector implements LateDa
 
         $reads = [];
         $settings = [];
+        /** @var array<string, true> $places the places of the reads so far */
+        $places = [];
         foreach ($this->trace->reads() as $read) {
             $metadata = $this->catalog->find($read['name'])?->metadata();
             $notes = $this->notes($read, $metadata, $describesSettings);
+
+            // a read repeated at the same place, e.g. in a loop or a template included twice
+            if (null !== $place = self::place($read)) {
+                if (isset($places[$place])) {
+                    $notes[] = ['level' => 'info', 'text' => 'Read more than once at the same place, e.g. in a loop.'];
+                }
+                $places[$place] = true;
+            }
             $reads[] = $row = [...$read, 'level' => self::level($notes), 'notes' => $notes];
 
             $settings[$read['name']] ??= [
@@ -268,6 +278,20 @@ final class WebsiteSettingsDataCollector extends DataCollector implements LateDa
         }
 
         return $notes;
+    }
+
+    /**
+     * The setting, how and where it is read; null if the caller is unknown.
+     *
+     * @param Read $read
+     */
+    private static function place(array $read): ?string
+    {
+        if (null === $read['caller']) {
+            return null;
+        }
+
+        return json_encode([$read['name'], $read['getter'], $read['language'], $read['siteId'], $read['fallbackLanguage'], $read['caller']], \JSON_THROW_ON_ERROR);
     }
 
     private function isRestricted(Setting $metadata): bool

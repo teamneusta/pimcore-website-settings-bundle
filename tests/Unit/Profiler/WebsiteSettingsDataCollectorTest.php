@@ -67,6 +67,30 @@ final class WebsiteSettingsDataCollectorTest extends TestCase
     }
 
     #[Test]
+    public function it_points_out_a_setting_read_again_at_the_same_place(): void
+    {
+        $this->settings->set(ShopSetting::ShopName, 'Shop', 'de');
+        foreach (['de', 'de', 'en'] as $language) {
+            $this->reader->getString(ShopSetting::ShopName, $language);
+        }
+        $this->reader->getString(ShopSetting::ShopName, 'de');
+
+        $collector = $this->collector();
+        $collector->lateCollect();
+
+        self::assertSame(
+            [[], ['Read more than once at the same place, e.g. in a loop.'], [], []],
+            array_map(
+                static fn (array $read): array => array_values(array_filter(
+                    array_column($read['notes'], 'text'),
+                    static fn (string $text): bool => str_contains($text, 'same place'),
+                )),
+                $collector->getReads(),
+            ),
+        );
+    }
+
+    #[Test]
     #[IgnoreDeprecations]
     public function it_gives_hints_from_the_descriptions(): void
     {

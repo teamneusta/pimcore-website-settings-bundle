@@ -420,7 +420,8 @@ With the Symfony profiler enabled, e.g. in the `dev` environment, the toolbar an
 
 Each read gets hints from the description of its setting: rejected reads (e.g. by the getter verification) and
 missing required values are errors, deprecated settings and missing values are warnings, and the panel also notes
-settings without description, a default the setting falls back to and settings ignored in the current environment.
+settings without description, a default the setting falls back to, settings ignored in the current environment and
+a setting read more than once at the same place, e.g. in a loop.
 
 Elements are shown as their class without namespace, id and path, e.g. `Page · #12 · /en/home`; hovering shows the full
 class name. The first 1000
