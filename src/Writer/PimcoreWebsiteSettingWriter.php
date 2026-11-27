@@ -56,16 +56,25 @@ final readonly class PimcoreWebsiteSettingWriter implements WebsiteSettingWriter
             'data' => $websiteSetting->value(),
         ]);
 
-        $setting->save();
-
-        $this->config->clearRuntimeCache();
+        try {
+            $setting->save();
+        } finally {
+            // also if a listener rejects the save, since the changed model may be one of Pimcore's runtime cache
+            $this->config->clearRuntimeCache();
+        }
     }
 
     #[\Override]
     public function delete(Identifier $identifier): void
     {
-        if ($setting = $this->findExact($identifier)) {
+        if (!$setting = $this->findExact($identifier)) {
+            return;
+        }
+
+        try {
             $setting->delete();
+        } finally {
+            // also if a listener fails after the row is deleted
             $this->config->clearRuntimeCache();
         }
     }

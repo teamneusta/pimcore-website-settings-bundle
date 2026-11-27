@@ -11,9 +11,11 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Writer\Identifier;
 use Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSettingWriter;
 use PHPUnit\Framework\Attributes\Test;
+use Pimcore\Event\WebsiteSettingEvents;
 use Pimcore\Model\Document;
 use Pimcore\Model\WebsiteSetting as PimcoreWebsiteSetting;
 use Pimcore\Test\KernelTestCase;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 final class PimcoreWebsiteSettingWriterTest extends KernelTestCase
 {
@@ -122,6 +124,43 @@ final class PimcoreWebsiteSettingWriterTest extends KernelTestCase
     }
 
     /**
+     * Regression test: Pimcore's listing returns the instances of its runtime cache, which the writer changes.
+     */
+    #[Test]
+    public function reads_ignore_a_save_that_was_rejected(): void
+    {
+        $this->save('active', Data::bool(true));
+        self::assertTrue($this->reader->getBool('active'));
+        self::failOn(WebsiteSettingEvents::PRE_UPDATE);
+
+        try {
+            $this->save('active', Data::bool(false));
+            self::fail('The save was not rejected.');
+        } catch (\RuntimeException) {
+        }
+
+        self::assertTrue($this->reader->getBool('active'));
+        self::assertTrue($this->reader->getBool('active', siteId: 0));
+    }
+
+    #[Test]
+    public function reads_reflect_a_delete_that_failed_after_the_row_was_deleted(): void
+    {
+        $this->save('active', Data::bool(true));
+        self::assertTrue($this->reader->getBool('active'));
+        self::failOn(WebsiteSettingEvents::POST_DELETE);
+
+        try {
+            $this->writer->delete(new Identifier('active', null, null));
+            self::fail('The delete did not fail.');
+        } catch (\RuntimeException) {
+        }
+
+        self::assertNull($this->reader->getBool('active'));
+        self::assertNull($this->reader->getBool('active', siteId: 0));
+    }
+
+    /**
      * Regression test: Pimcore caches which row a name, site and language resolved to, also after a fallback.
      */
     #[Test]
@@ -133,6 +172,14 @@ final class PimcoreWebsiteSettingWriterTest extends KernelTestCase
         $this->save('fallback', Data::text('site-value'), siteId: 5);
 
         self::assertSame('site-value', $this->reader->getString('fallback', siteId: 5));
+    }
+
+    private static function failOn(string $event): void
+    {
+        $dispatcher = self::getContainer()->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
+
+        $dispatcher->addListener($event, static fn () => throw new \RuntimeException('The listener fails.'));
     }
 
     private function save(string $name, Data $data, ?int $siteId = null, ?string $language = null): void
