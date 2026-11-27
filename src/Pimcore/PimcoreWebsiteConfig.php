@@ -31,10 +31,10 @@ final class PimcoreWebsiteConfig implements WebsiteConfig
 
         $value = $setting->getData();
 
-        // elements are already resolved by getData()
+        // cast like the cached website config, also a row without data; elements are already resolved by getData()
         return ['type' => $type, 'value' => match (true) {
-            null === $value => null,
             Type::Bool === $type => (bool) $value,
+            Type::Text === $type && null === $value => '',
             Type::Text === $type && \is_scalar($value) => (string) $value,
             default => $value,
         }];

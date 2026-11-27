@@ -61,7 +61,7 @@ final class MigratesWebsiteSettingsTest extends KernelTestCase
     {
         $this->migration->add('legacy_text', type: Type::Text);
 
-        self::assertNull($this->reader->getString('legacy_text', siteId: 0));
+        self::assertSame('', $this->reader->getString('legacy_text', siteId: 0));
         self::assertTrue($this->writer->exists(new Identifier('legacy_text', null, null)));
     }
 

@@ -59,6 +59,18 @@ final class PimcoreWebsiteSettingReaderTest extends KernelTestCase
     }
 
     #[Test]
+    public function getBool_and_getString_read_a_setting_without_data_alike_on_both_paths(): void
+    {
+        $this->save('flag', Data::bool(null));
+        $this->save('shop_name', Data::text(null));
+
+        self::assertFalse($this->reader->getBool('flag'));
+        self::assertFalse($this->reader->getBool('flag', siteId: 0));
+        self::assertSame('', $this->reader->getString('shop_name'));
+        self::assertSame('', $this->reader->getString('shop_name', siteId: 0));
+    }
+
+    #[Test]
     public function getAsset_resolves_the_saved_asset(): void
     {
         $asset = new Asset();

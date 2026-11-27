@@ -48,6 +48,7 @@ final class MaintenanceService
 
 The getters are `getBool()`, `getString()`, `getAsset()`, `getDocument()` and `getObject()`.
 Each returns `null` if the setting does not exist and throws `Exception\TypeMismatch` if it is stored with another type.
+Like Pimcore, they read a bool or text stored without value as `false` or as an empty text.
 
 The name may also be a case of a string-backed enum, resolved via `->value`:
 
