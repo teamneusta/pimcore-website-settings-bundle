@@ -11,6 +11,7 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Profiler\WebsiteSettingTrace;
 use Neusta\Pimcore\WebsiteSettingsBundle\Test\InMemoryWebsiteSettingReader;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Catalog\ListingSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\IntBackedSettingName;
+use Neusta\Pimcore\WebsiteSettingsBundle\Tests\Fixtures\Profiler\BundleBackedProjectReader;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Pimcore\Model\Document\Page;
@@ -79,6 +80,20 @@ final class TracingWebsiteSettingReaderTest extends TestCase
             ],
             array_map(static fn (array $read): array => [$read['name'], $read['getter'], $read['value']], $this->trace->reads()),
         );
+    }
+
+    #[Test]
+    public function it_shows_the_caller_of_a_project_reader_marked_on_its_interface(): void
+    {
+        $projectReader = new BundleBackedProjectReader($this->reader);
+
+        $line = __LINE__ + 1;
+        $projectReader->isEnabled('flag');
+        $projectReader->unmarked('flag');
+
+        $callers = array_column($this->trace->reads(), 'caller');
+        self::assertSame('tests/Unit/Profiler/TracingWebsiteSettingReaderTest.php:' . $line, $callers[0]);
+        self::assertStringStartsWith('tests/Fixtures/Profiler/BundleBackedProjectReader.php:', (string) $callers[1]);
     }
 
     #[Test]

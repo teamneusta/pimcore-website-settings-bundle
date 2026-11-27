@@ -4,6 +4,7 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Profiler;
 
 use Neusta\Pimcore\WebsiteSettingsBundle\Documentation\FormatLabel;
 use Neusta\Pimcore\WebsiteSettingsBundle\Format\ValueFormat;
+use Neusta\Pimcore\WebsiteSettingsBundle\Reader\ReadsWebsiteSetting;
 use Neusta\Pimcore\WebsiteSettingsBundle\SettingName;
 use Pimcore\Event\WebsiteSettingEvents;
 use Pimcore\Model\Element\ElementInterface;
@@ -57,6 +58,9 @@ final class WebsiteSettingTrace implements ResetInterface
 
     /** @var list<string>|null */
     private ?array $skippedPaths = null;
+
+    /** @var array<string, bool> whether a method reads website settings, by "class::method" */
+    private array $readers = [];
 
     public function __construct(
         private readonly string $projectDir,
@@ -222,7 +226,8 @@ final class WebsiteSettingTrace implements ResetInterface
 
     /**
      * Where the setting is read or written, e.g. `src/Controller/HomeController.php:12` or `home.html.twig:5`,
-     * skipping the frames of this bundle, Twig, Pimcore's models and events, and the event dispatcher.
+     * skipping the frames of this bundle, Twig, Pimcore's models and events, the event dispatcher
+     * and the methods marked with {@see ReadsWebsiteSetting}.
      */
     private function caller(): ?string
     {
@@ -234,7 +239,14 @@ final class WebsiteSettingTrace implements ResetInterface
             }
 
             // the frame was called from the function of the next frame, e.g. a compiled Twig template
-            $template = $trace[$i + 1]['object'] ?? null;
+            $function = $trace[$i + 1] ?? [];
+            $template = $function['object'] ?? null;
+
+            // a project's own reader, e.g. with specialized getters, is skipped like this bundle
+            if ($this->readsWebsiteSetting($function)) {
+                continue;
+            }
+
             // @phpstan-ignore instanceof.internalClass (only the compiled template knows its name and source lines, like for Symfony's dump())
             if (!$template instanceof Template) {
                 return $this->relativePath($frame['file']) . ':' . $frame['line'];
@@ -253,6 +265,42 @@ final class WebsiteSettingTrace implements ResetInterface
         }
 
         return null;
+    }
+
+    /**
+     * Whether the function of a frame is a method marked with {@see ReadsWebsiteSetting},
+     * or implements or overrides one.
+     *
+     * @param array{function?: string, class?: class-string, object?: object, ...} $frame
+     */
+    private function readsWebsiteSetting(array $frame): bool
+    {
+        if (!isset($frame['class'], $frame['function'])) {
+            return false;
+        }
+
+        // the class of the object, since the class of the frame is the one declaring the method
+        $class = $frame['class'];
+        if (isset($frame['object'])) {
+            $class = $frame['object']::class;
+        }
+
+        return $this->readers[$class . '::' . $frame['function']] ??= self::isMarked($class, $frame['function']);
+    }
+
+    private static function isMarked(string $class, string $method): bool
+    {
+        foreach ([$class, ...class_parents($class) ?: [], ...class_implements($class) ?: []] as $type) {
+            if (!method_exists($type, $method)) {
+                continue;
+            }
+
+            if ([] !== (new \ReflectionMethod($type, $method))->getAttributes(ReadsWebsiteSetting::class)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function isSkipped(string $file): bool
