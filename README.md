@@ -9,7 +9,7 @@ Typed, documented and audited website settings for Pimcore.
   environments, deprecation and more
 - [Checks at runtime](#checks-and-events): getter verification, environment restriction, defaults, deprecations and
   a read event
-- [An audit](#auditing-the-stored-settings) of the stored settings, also in CI, and their
+- [An audit](#auditing-the-stored-settings) of the stored settings, also [in CI](#in-ci), and their
   [validation on save](#validation-on-save)
 - [A documentation page](#documentation-in-the-pimcore-backend) for editors in the Pimcore backend
 - [A panel](#symfony-profiler) in the Symfony profiler with the settings read and written
@@ -376,8 +376,8 @@ bin/console neusta:website-settings:audit               # errors and warnings
 bin/console neusta:website-settings:audit --errors-only # errors only
 ```
 
-The command compares the stored website settings with their descriptions and fails if there are errors,
-e.g. in a deployment or a scheduled check against the production data. Run it in the environment to audit (`--env`).
+The command compares the stored website settings with their descriptions and fails if there are errors.
+Run it in the environment to audit (`--env`).
 
 | Severity | Finding                                                                                                   |
 |----------|-----------------------------------------------------------------------------------------------------------|
@@ -392,17 +392,30 @@ e.g. in a deployment or a scheduled check against the production data. Run it in
 | warning  | A site-specific setting has values for sites only, so other sites get none.                               |
 | warning  | A stored setting is not described.                                                                        |
 
-For CI, `--format` writes the findings as `json`, as a code quality report for GitLab (`gitlab`), or as annotations
-for GitHub Actions (`github`); `table` is the default. The findings of described settings point to their case in the
-enum, the others to the first enum. Their paths are relative to the root of the Git repository, as GitLab and GitHub
+Like Pimcore, the audit lets a value for all languages cover every language, and a global value every site.
+The descriptions themselves are not its concern: they are checked when the container is built (see
+[Describing website settings](#describing-website-settings)), and by `Test\WebsiteSettingAssertions` and the
+[PHPStan extension](#static-analysis-with-phpstan).
+
+### In CI
+
+A pipeline has no real data, but usually a fresh database with your migrations applied, e.g. for the integration
+tests. The audit then checks that the migrations add what the descriptions require: a new required setting without
+a migration fails the pipeline instead of the deployment. Pass `--errors-only` there, since every optional setting
+that no migration adds is a warning.
+
+`--format` writes the findings as a code quality report for GitLab (`gitlab`) or as annotations for GitHub Actions
+(`github`), so a merge request shows them at the case of the setting in the enum; findings of settings without
+description point to the first enum. Their paths are relative to the root of the Git repository, as GitLab and GitHub
 expect them, also if the project lives in a subdirectory; pass `--base-path` for another base.
 The command fails on errors in every format.
 
 ```yaml
-# .gitlab-ci.yml
+# .gitlab-ci.yml, in a job with a database
 website-settings:audit:
     script:
-        - bin/console neusta:website-settings:audit --format=gitlab > gl-code-quality-report.json
+        - bin/console doctrine:migrations:migrate --no-interaction
+        - bin/console neusta:website-settings:audit --errors-only --format=gitlab > gl-code-quality-report.json
     artifacts:
         when: always
         reports:
@@ -410,11 +423,20 @@ website-settings:audit:
 ```
 
 ```yaml
-# a step of a GitHub Actions workflow
-- run: bin/console neusta:website-settings:audit --format=github
+# steps of a GitHub Actions job with a database
+- run: bin/console doctrine:migrations:migrate --no-interaction
+- run: bin/console neusta:website-settings:audit --errors-only --format=github
 ```
 
-Like Pimcore, the audit lets a value for all languages cover every language, and a global value every site.
+### Against real data
+
+Only the stored settings of an environment show what editors entered: run the audit there, e.g. as a step of the
+deployment on the target environment, or as a scheduled job against staging or production. The table (the default)
+suits a log, `--format=json` a monitoring.
+
+```shell
+bin/console neusta:website-settings:audit --env=prod --format=json
+```
 
 ### Validation on save
 
