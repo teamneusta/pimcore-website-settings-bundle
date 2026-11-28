@@ -93,9 +93,11 @@ $folder = $this->websiteSettings->get('product_folder', new ObjectOf(Folder::cla
 | `DocumentOf($class)`      | `document` | instance of `$class`      |                |
 | `ObjectOf($class)`        | `object`   | instance of `$class`      |                |
 
-`get()` returns `null` if the setting does not exist or holds an empty text. It throws `Exception\TypeMismatch` if
-the setting is stored with another type than the format's, and `Exception\InvalidValue` if the format cannot convert
-the value at all (a non-numeric text for `IntValue`, an element of another class for `ObjectOf`).
+`get()` returns `null` if the setting does not exist or holds an empty text; a described setting with a `default`
+returns that instead (see [Describing website settings](#describing-website-settings)). It throws
+`Exception\TypeMismatch` if the setting is stored with another type than the format's, and `Exception\InvalidValue`
+if the format cannot convert the value at all (a non-numeric text for `IntValue`, an element of another class for
+`ObjectOf`).
 Converting is lenient where a meaningful value remains: `IntValue` cuts off decimals, `IntList` drops parts that are
 not numeric, `DateValue` lets an overflowing date like `31.02.2026` roll over.
 All exceptions of the bundle implement `Exception\WebsiteSettingException`.
@@ -113,14 +115,18 @@ $this->websiteSettings->getString('shop_name', language: 'de');
 $this->websiteSettings->get('max_items', new IntValue(), siteId: 3);
 ```
 
-- **Without `$siteId` and `$fallbackLanguage`**, the setting is read from Pimcore's cached website config of the
-  current site (`Pimcore\Config::getWebsiteConfigValue()`), including Pimcore's handling of the edit mode.
-- **As soon as either is given**, the setting is looked up directly and uncached (`WebsiteSetting::getByName()`),
-  so another site's settings or a fallback language can be read.
+- **Without `$siteId`**, the setting is read from Pimcore's cached website config of the current site
+  (`Pimcore\Config::getWebsiteConfigValue()`), including Pimcore's handling of the edit mode; so is the
+  `$fallbackLanguage`, if the language has no value.
+- **With `$siteId`**, the setting is looked up directly (`WebsiteSetting::getByName()`), so another site's settings
+  can be read.
+
+Both read a setting alike: a bool or text without value as `false` or as an empty text, an element that no longer
+exists as `null`.
 
 > [!NOTE]
-> The cached path is fast, but Pimcore's cache stores an unset `text` as `""` and an unset `bool` as `false`,
-> and drops element settings whose element no longer exists. The direct path returns `null` for them.
+> The direct lookup bypasses Pimcore's cache: the first read of a setting with `$siteId` in a request queries the
+> database.
 
 ### In templates
 
@@ -168,12 +174,12 @@ use Neusta\Pimcore\WebsiteSettingsBundle\Writer\Data;
 use Neusta\Pimcore\WebsiteSettingsBundle\Writer\Identifier;
 use Neusta\Pimcore\WebsiteSettingsBundle\Writer\WebsiteSetting;
 
-$this->websiteSettings->save(new WebsiteSetting(
+$this->writer->save(new WebsiteSetting(
     new Identifier('maintenance_mode', siteId: null, language: null),
     Data::bool(true),
 ));
 
-$this->websiteSettings->delete(new Identifier('maintenance_mode', siteId: null, language: null));
+$this->writer->delete(new Identifier('maintenance_mode', siteId: null, language: null));
 ```
 
 `Data` has one named constructor per type: `bool()`, `text()`, `asset()`, `document()` and `object()`.
@@ -244,7 +250,8 @@ enum WebsiteSetting: string implements DescribedWebsiteSetting
 | `deprecated`   | Why the setting should not be used anymore; reading it triggers a deprecation.                |
 
 A `default` must fit the type and the format, e.g. `default: 20` for `new IntValue()`, and is not possible for a
-required setting or an element. `get()` converts it with its format, like a stored value.
+required setting or an element. `get()` converts it with its format, like a stored value. A bool stored without value
+is read as `false`, not as its default, since Pimcore's cache cannot tell it from `false`.
 
 The description is a plain string, a `LocalizedText` with one text per locale (named arguments, falling back from
 `de_CH` to `de` to the first text), or any other `TranslatableInterface` like Symfony's `TranslatableMessage`.
@@ -320,8 +327,8 @@ neusta_pimcore_website_settings:
 > The getter verification runs in debug mode only, so a wrong getter fails in development and tests,
 > but not in production.
 
-The event carries the value after the environment restriction, along with a `ReadContext` (name, getter, format,
-language, site and the described setting):
+The event carries the value as the reader returns it, after the defaults and the environment restriction, along with
+a `ReadContext` (name, getter, format, language, site and the described setting):
 
 ```php
 use Neusta\Pimcore\WebsiteSettingsBundle\Reader\WebsiteSettingReadEvent;
@@ -450,8 +457,8 @@ settings without description, the default of a setting, settings ignored in the 
 a setting read more than once at the same place, e.g. in a loop.
 
 Elements are shown as their class without namespace, id and path, e.g. `Page · #12 · /en/home`; hovering shows the full
-class name. The first 1000
-reads and writes are kept in detail, beyond that they are only counted. Without a profiler, nothing is traced.
+class name. The first 1000 reads and writes are kept in detail, beyond that they are only counted. Without a profiler,
+nothing is traced.
 
 ## Migrations
 
@@ -512,8 +519,8 @@ includes:
 | `websiteSetting.pimcoreApi`     | Pimcore's API for website settings is used, which bypasses the bundle (opt-in).        |
 
 It checks the reads of every `WebsiteSettingReader`, also of `Test\InMemoryWebsiteSettingReader` and your own
-decorators, if the name is an enum case or a string. It finds names given as strings in the enums configured for it,
-usually the same as in the bundle:
+decorators, if the name is an enum case or a string. Configure it with the same enums as the bundle, so it finds names
+given as strings in them and removes `null` from the reads of their settings with a default (see below):
 
 ```neon
 parameters:
@@ -561,13 +568,12 @@ and events apply at runtime as well.
 
 A setting with a `default` is never read as `null` (if the getter or format reads its type), so the extension removes
 `null` from the type of its reads, e.g. `int` instead of `?int` for `get(WebsiteSetting::PageSize, new IntValue())`.
-As only the configured enums get their defaults at runtime, it does so only for the settings of the enums configured
-for it.
-This applies to the `WebsiteSettingReader` service and to methods marked with `#[ReadsWebsiteSetting]`, which are
-expected to return what the reader returns; not to `Test\InMemoryWebsiteSettingReader`, which applies defaults only
-with the enums. From level 4 on,
-PHPStan then reports a `??` left behind such a read (`nullCoalesce.expr`), so a fallback like `?? 20` at the call sites
-can move into the `default` of the setting.
+It does so only for the settings of the enums configured for it, since only the enums configured in the bundle get
+their defaults at runtime. This applies to the `WebsiteSettingReader` service and to methods marked with
+`#[ReadsWebsiteSetting]`, which are expected to return what the reader returns; not to
+`Test\InMemoryWebsiteSettingReader`, which applies defaults only with the enums. From level 4 on, PHPStan then reports
+a `??` left behind such a read (`nullCoalesce.expr`), so a fallback like `?? 20` at the call sites can move into the
+`default` of the setting.
 
 > [!NOTE]
 > PHPStan's result cache does not know that a read depends on the description of its setting: after changing a
