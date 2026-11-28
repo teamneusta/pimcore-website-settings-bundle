@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-11-28
 
 - Add the bundle
 - Add the `WebsiteSettingReader` with a getter per Pimcore type and `get()` for a `ValueFormat`
