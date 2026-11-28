@@ -217,9 +217,9 @@ Describe every setting of your project on a string-backed enum. Each case gets a
 the enum implements `DescribedWebsiteSetting` with the trait `DescribedByAttribute`:
 
 ```php
+use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedByAttribute;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\DescribedWebsiteSetting;
-use Neusta\Pimcore\WebsiteSettingsBundle\Format\IntValue;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\LocalizedText;
 use Neusta\Pimcore\WebsiteSettingsBundle\Metadata\Setting;
 use Neusta\Pimcore\WebsiteSettingsBundle\Type;
@@ -394,8 +394,7 @@ Run it in the environment to audit (`--env`).
 
 Like Pimcore, the audit lets a value for all languages cover every language, and a global value every site.
 The descriptions themselves are not its concern: they are checked when the container is built (see
-[Describing website settings](#describing-website-settings)), and by `Test\WebsiteSettingAssertions` and the
-[PHPStan extension](#static-analysis-with-phpstan).
+[Describing website settings](#describing-website-settings)), and by `Test\WebsiteSettingAssertions`.
 
 ### In CI
 
@@ -555,12 +554,13 @@ includes:
     - vendor/teamneusta/pimcore-website-settings-bundle/extension.neon
 ```
 
-| Identifier                      | Reports                                                                                |
-|---------------------------------|----------------------------------------------------------------------------------------|
-| `websiteSetting.getterMismatch` | A described setting is read with a getter or format that does not fit its declaration. |
-| `websiteSetting.deprecated`     | A `deprecated` setting is read.                                                        |
-| `websiteSetting.intBackedName`  | A setting is read with an enum case backed by int.                                     |
-| `websiteSetting.pimcoreApi`     | Pimcore's API for website settings is used, which bypasses the bundle (opt-in).        |
+| Identifier                        | Reports                                                                                |
+|-----------------------------------|----------------------------------------------------------------------------------------|
+| `websiteSetting.getterMismatch`   | A described setting is read with a getter or format that does not fit its declaration. |
+| `websiteSetting.deprecated`       | A `deprecated` setting is read.                                                        |
+| `websiteSetting.intBackedName`    | A setting is read with an enum case backed by int.                                     |
+| `websiteSetting.pimcoreApi`       | Pimcore's API for website settings is used, which bypasses the bundle (opt-in).        |
+| `websiteSetting.invalidAttribute` | A `#[ReadsWebsiteSetting]` is invalid or names a `classParameter` the method lacks.    |
 
 It checks the reads of every `WebsiteSettingReader`, also of `Test\InMemoryWebsiteSettingReader` and your own
 decorators, if the name is an enum case or a string. Configure it with the same enums as the bundle, so it finds names
