@@ -13,7 +13,7 @@ return static function (ContainerConfigurator $configurator): void {
     $services->set('.neusta_pimcore_website_settings.reader.restrict_environments', EnvironmentRestrictingWebsiteSettingReader::class)
         ->decorate('neusta_pimcore_website_settings.reader', priority: 20)
         ->arg('$inner', service('.inner'))
-        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'))
+        ->arg('$catalog', service('.neusta_pimcore_website_settings.catalog'))
         ->arg('$environment', param('kernel.environment'))
         ->arg('$logger', service('logger')->nullOnInvalid())
         ->tag('monolog.logger', ['channel' => 'website_settings']);

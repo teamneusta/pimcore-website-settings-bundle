@@ -7,6 +7,8 @@ use Neusta\Pimcore\WebsiteSettingsBundle\SettingName;
 
 /**
  * All website settings of the configured enums, to look up the description of a setting by its name.
+ *
+ * @internal
  */
 final class SettingCatalog
 {
@@ -14,8 +16,6 @@ final class SettingCatalog
     private ?array $settings = null;
 
     /**
-     * @internal
-     *
      * @param list<string> $enums
      */
     public function __construct(

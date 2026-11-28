@@ -2,6 +2,11 @@
 
 namespace Neusta\Pimcore\WebsiteSettingsBundle\Audit;
 
+/**
+ * How serious a {@see Finding} is.
+ *
+ * @internal
+ */
 enum Severity: string
 {
     /**

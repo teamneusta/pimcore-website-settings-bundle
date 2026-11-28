@@ -11,6 +11,6 @@ return static function (ContainerConfigurator $configurator): void {
     $services->set('.neusta_pimcore_website_settings.reader.events', EventDispatchingWebsiteSettingReader::class)
         ->decorate('neusta_pimcore_website_settings.reader', priority: 10)
         ->arg('$inner', service('.inner'))
-        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'))
+        ->arg('$catalog', service('.neusta_pimcore_website_settings.catalog'))
         ->arg('$eventDispatcher', service('event_dispatcher'));
 };

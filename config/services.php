@@ -37,27 +37,25 @@ return static function (ContainerConfigurator $configurator): void {
     $services->set('.neusta_pimcore_website_settings.reader.defaults', DefaultingWebsiteSettingReader::class)
         ->decorate('neusta_pimcore_website_settings.reader', priority: 15)
         ->arg('$inner', service('.inner'))
-        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'));
+        ->arg('$catalog', service('.neusta_pimcore_website_settings.catalog'));
 
     // the innermost decorator, so reading a deprecated setting triggers it also outside its environments
     $services->set('.neusta_pimcore_website_settings.reader.deprecations', DeprecationTriggeringWebsiteSettingReader::class)
         ->decorate('neusta_pimcore_website_settings.reader', priority: 25)
         ->arg('$inner', service('.inner'))
-        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'));
+        ->arg('$catalog', service('.neusta_pimcore_website_settings.catalog'));
 
     $services->set('neusta_pimcore_website_settings.writer', PimcoreWebsiteSettingWriter::class)
         ->arg('$config', service('.neusta_pimcore_website_settings.website_config'));
     $services->alias(WebsiteSettingWriter::class, 'neusta_pimcore_website_settings.writer');
 
-    $services->set('neusta_pimcore_website_settings.catalog', SettingCatalog::class)
+    $services->set('.neusta_pimcore_website_settings.catalog', SettingCatalog::class)
         ->arg('$enums', abstract_arg('the configured enums, set by the extension'));
-    $services->alias(SettingCatalog::class, 'neusta_pimcore_website_settings.catalog');
 
-    $services->set('neusta_pimcore_website_settings.auditor', WebsiteSettingAuditor::class)
-        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'))
+    $services->set('.neusta_pimcore_website_settings.auditor', WebsiteSettingAuditor::class)
+        ->arg('$catalog', service('.neusta_pimcore_website_settings.catalog'))
         ->arg('$storedSettings', service('.neusta_pimcore_website_settings.stored_settings'))
         ->arg('$rowAuditor', service('.neusta_pimcore_website_settings.row_auditor'));
-    $services->alias(WebsiteSettingAuditor::class, 'neusta_pimcore_website_settings.auditor');
 
     $services->set('.neusta_pimcore_website_settings.row_auditor', RowAuditor::class)
         ->arg('$environment', param('kernel.environment'));
@@ -65,15 +63,15 @@ return static function (ContainerConfigurator $configurator): void {
     $services->set('.neusta_pimcore_website_settings.stored_settings', PimcoreStoredSettings::class);
 
     $services->set('.neusta_pimcore_website_settings.command.audit', AuditWebsiteSettingsCommand::class)
-        ->arg('$auditor', service('neusta_pimcore_website_settings.auditor'))
+        ->arg('$auditor', service('.neusta_pimcore_website_settings.auditor'))
         ->arg('$locator', inline_service(FindingLocator::class)
-            ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'))
+            ->arg('$catalog', service('.neusta_pimcore_website_settings.catalog'))
             ->arg('$projectDir', param('kernel.project_dir')))
         ->tag('console.command', ['command' => AuditWebsiteSettingsCommand::NAME]);
 
     $services->set('.neusta_pimcore_website_settings.docs', WebsiteSettingDocs::class)
-        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'))
-        ->arg('$auditor', service('neusta_pimcore_website_settings.auditor'))
+        ->arg('$catalog', service('.neusta_pimcore_website_settings.catalog'))
+        ->arg('$auditor', service('.neusta_pimcore_website_settings.auditor'))
         ->arg('$storedSettings', service('.neusta_pimcore_website_settings.stored_settings'))
         ->arg('$translator', service('translator'));
 

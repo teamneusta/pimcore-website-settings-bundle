@@ -29,7 +29,7 @@ final class ValidateSettingCatalogPassTest extends TestCase
             $container->setParameter('kernel.environment', $kernelEnvironment);
         }
 
-        $container->register('neusta_pimcore_website_settings.catalog', SettingCatalog::class)->setArgument('$enums', $enums);
+        $container->register('.neusta_pimcore_website_settings.catalog', SettingCatalog::class)->setArgument('$enums', $enums);
 
         if (null !== $environments) {
             $container->setParameter(ValidateSettingCatalogPass::ENVIRONMENTS_PARAMETER, $environments);

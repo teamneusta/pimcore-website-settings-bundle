@@ -15,7 +15,8 @@ use Pimcore\Model\Document;
 
 /**
  * Reads the website settings stored in Pimcore, without the decorators of the reader service.
- * Prefer the service; create it only where there is no container.
+ *
+ * @internal
  *
  * @phpstan-type Resolved array{type: Type, value: mixed}
  */

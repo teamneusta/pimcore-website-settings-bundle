@@ -9,10 +9,10 @@
 - Add the `WebsiteSettingWriter`
 - Add the `#[Setting]` attribute, `DescribedWebsiteSetting` with `DescribedByAttribute` and `LocalizedText`
   to describe the website settings of a project
-- Add the `SettingCatalog` of the enums configured in `enums`, validated when the container is built
+- Validate the enums configured in `enums` when the container is built
 - Add the decorators of the reader: getter verification (`verify_getters`), the `WebsiteSettingReadEvent` (`events`)
-  and the environment restriction (`restrict_environments`), and `AbstractWebsiteSettingReaderDecorator` for your own
-- Add the `WebsiteSettingAuditor` and the command `neusta:website-settings:audit` to check the stored settings,
+  and the environment restriction (`restrict_environments`)
+- Add the command `neusta:website-settings:audit` to check the stored settings,
   with the output formats `table`, `json`, `gitlab` and `github`
 - Add the documentation of the website settings in the Admin UI Classic, fed by a JSON endpoint
 - Add the Twig function `website_settings()`

@@ -12,5 +12,5 @@ return static function (ContainerConfigurator $configurator): void {
     $services->set('.neusta_pimcore_website_settings.reader.verify_getters', GetterVerifyingWebsiteSettingReader::class)
         ->decorate('neusta_pimcore_website_settings.reader', priority: 0)
         ->arg('$inner', service('.inner'))
-        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'));
+        ->arg('$catalog', service('.neusta_pimcore_website_settings.catalog'));
 };

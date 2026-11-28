@@ -21,7 +21,7 @@ return static function (ContainerConfigurator $configurator): void {
     $services->set('.neusta_pimcore_website_settings.twig.extension', WebsiteSettingsExtension::class)
         ->arg('$websiteSettings', inline_service(WebsiteSettings::class)
             ->arg('$reader', service('neusta_pimcore_website_settings.reader'))
-            ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'))
+            ->arg('$catalog', service('.neusta_pimcore_website_settings.catalog'))
             ->arg('$currentLanguage', service('neusta_pimcore_website_settings.current_language')))
         ->tag('twig.extension');
 

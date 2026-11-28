@@ -9,5 +9,5 @@ services:
     public: true
 
   test.setting_catalog:
-    alias: Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog
+    alias: .neusta_pimcore_website_settings.catalog
     public: true

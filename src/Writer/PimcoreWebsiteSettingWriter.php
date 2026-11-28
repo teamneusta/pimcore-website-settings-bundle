@@ -13,7 +13,8 @@ use Pimcore\Model\WebsiteSetting as PimcoreWebsiteSetting;
 
 /**
  * Writes the website settings stored in Pimcore and clears its runtime caches, so reads see the change.
- * Prefer the service; create it only where there is no container, e.g. in migrations.
+ *
+ * @internal
  */
 final readonly class PimcoreWebsiteSettingWriter implements WebsiteSettingWriter
 {
@@ -33,8 +34,6 @@ final readonly class PimcoreWebsiteSettingWriter implements WebsiteSettingWriter
 
     /**
      * Returns exactly this stored setting, e.g. to restore it later.
-     *
-     * @internal
      */
     public function find(Identifier $identifier): ?WebsiteSetting
     {

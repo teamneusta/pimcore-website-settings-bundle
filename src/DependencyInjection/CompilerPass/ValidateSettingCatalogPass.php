@@ -20,11 +20,11 @@ final class ValidateSettingCatalogPass implements CompilerPassInterface
     #[\Override]
     public function process(ContainerBuilder $container): void
     {
-        if (!$container->hasDefinition('neusta_pimcore_website_settings.catalog')) {
+        if (!$container->hasDefinition('.neusta_pimcore_website_settings.catalog')) {
             return;
         }
 
-        $enums = self::stringList($container->getDefinition('neusta_pimcore_website_settings.catalog')->getArgument('$enums'));
+        $enums = self::stringList($container->getDefinition('.neusta_pimcore_website_settings.catalog')->getArgument('$enums'));
         $environments = $container->hasParameter(self::ENVIRONMENTS_PARAMETER)
             ? self::stringList($container->getParameter(self::ENVIRONMENTS_PARAMETER))
             : [];

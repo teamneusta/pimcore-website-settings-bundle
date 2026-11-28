@@ -264,9 +264,6 @@ The enums are validated when the container is built (e.g. by `cache:warmup` or `
 implement `DescribedWebsiteSetting` and be backed by string, every case needs a valid `#[Setting]`,
 a name must not be used twice and the environments must be listed in `environments` (if given).
 
-`Neusta\Pimcore\WebsiteSettingsBundle\Metadata\SettingCatalog` (service id `neusta_pimcore_website_settings.catalog`) gives
-access to the described settings: `all()` returns every case, `find()` looks up the case of a name.
-
 ### Attributes of your project
 
 Mark settings for your own needs with your own attributes on the cases, next to `#[Setting]`.
@@ -340,17 +337,8 @@ final class TagWebsiteSettingsListener
 }
 ```
 
-Your own decorator extends `AbstractWebsiteSettingReaderDecorator` and overrides `beforeRead()` to check a call
-or `afterRead()` to observe or replace a value. Register it to decorate `neusta_pimcore_website_settings.reader`
-with the inner reader and the catalog as arguments:
-
-```yaml
-services:
-    App\WebsiteSetting\LoggingWebsiteSettingReader:
-        decorates: neusta_pimcore_website_settings.reader
-        decoration_priority: 5 # above 25: innermost, below 0: outside the getter verification, below -100: outside the profiler
-        arguments: ['@.inner', '@neusta_pimcore_website_settings.catalog']
-```
+To reject a read or replace a value, decorate `neusta_pimcore_website_settings.reader` with your own implementation
+of `Reader\WebsiteSettingReader`.
 
 ## Auditing the stored settings
 
@@ -398,8 +386,6 @@ website-settings:audit:
 ```
 
 Like Pimcore, the audit lets a value for all languages cover every language, and a global value every site.
-The findings are also available as objects from `Neusta\Pimcore\WebsiteSettingsBundle\Audit\WebsiteSettingAuditor`
-(service id `neusta_pimcore_website_settings.auditor`).
 
 ### Validation on save
 
@@ -502,9 +488,7 @@ Adds the website settings "max_items", "shop_name" (language "de"), "legacy_flag
 
 For other cases, e.g. deleting settings or mixing them with other changes, use the trait
 `Migration\MigratesWebsiteSettings` in any migration: it offers `addWebsiteSetting($name, $value, language:, siteId:, type:)`
-and `deleteWebsiteSetting($name, language:, siteId:)`. Outside of migrations, use the `WebsiteSettingWriter`; where there
-is no container, create `PimcoreWebsiteSettingWriter` and `PimcoreWebsiteSettingReader` (which reads without the
-decorators of the reader service).
+and `deleteWebsiteSetting($name, language:, siteId:)`. Outside of migrations, use the `WebsiteSettingWriter`.
 
 > [!CAUTION]
 > `deleteWebsiteSetting()` deletes the setting whatever its value, also one an editor changed.
@@ -580,8 +564,8 @@ A setting with a `default` is never read as `null` (if the getter or format read
 As only the configured enums get their defaults at runtime, it does so only for the settings of the enums configured
 for it.
 This applies to the `WebsiteSettingReader` service and to methods marked with `#[ReadsWebsiteSetting]`, which are
-expected to return what the reader returns; not to `PimcoreWebsiteSettingReader` and
-`Test\InMemoryWebsiteSettingReader`, which apply defaults only with the decorators or the enums. From level 4 on,
+expected to return what the reader returns; not to `Test\InMemoryWebsiteSettingReader`, which applies defaults only
+with the enums. From level 4 on,
 PHPStan then reports a `??` left behind such a read (`nullCoalesce.expr`), so a fallback like `?? 20` at the call sites
 can move into the `default` of the setting.
 

@@ -66,7 +66,7 @@ final class NeustaPimcoreWebsiteSettingsExtension extends ConfigurableExtension
             $container->setParameter(ReplacePimcoreWebsiteConfigFunctionPass::MODE_PARAMETER, $mergedConfig['pimcore_website_config']);
         }
 
-        $container->getDefinition('neusta_pimcore_website_settings.catalog')
+        $container->getDefinition('.neusta_pimcore_website_settings.catalog')
             ->setArgument('$enums', $mergedConfig['enums']);
 
         // a build parameter, only needed to validate the catalog

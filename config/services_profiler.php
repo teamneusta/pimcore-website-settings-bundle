@@ -38,7 +38,7 @@ return static function (ContainerConfigurator $configurator): void {
 
     $services->set('.neusta_pimcore_website_settings.profiler.data_collector', WebsiteSettingsDataCollector::class)
         ->arg('$trace', service('.neusta_pimcore_website_settings.profiler.trace'))
-        ->arg('$catalog', service('neusta_pimcore_website_settings.catalog'))
+        ->arg('$catalog', service('.neusta_pimcore_website_settings.catalog'))
         ->arg('$translator', service('translator'))
         ->arg('$environment', param('kernel.environment'))
         ->arg('$restrictEnvironments', abstract_arg('whether the environment restriction is enabled, set by the extension'))

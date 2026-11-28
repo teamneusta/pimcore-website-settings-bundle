@@ -11,8 +11,10 @@ use Pimcore\Model\DataObject;
 use Pimcore\Model\Document;
 
 /**
- * Base class for decorators of the {@see WebsiteSettingReader}: override {@see self::beforeRead()} to check a call
- * and {@see self::afterRead()} to observe or replace a value. Decorate `neusta_pimcore_website_settings.reader`.
+ * Base class for the decorators of the {@see WebsiteSettingReader}: override {@see self::beforeRead()} to check a call
+ * and {@see self::afterRead()} to observe or replace a value.
+ *
+ * @internal
  */
 abstract class AbstractWebsiteSettingReaderDecorator implements WebsiteSettingReader
 {

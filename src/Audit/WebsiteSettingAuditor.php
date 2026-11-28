@@ -8,12 +8,11 @@ use Neusta\Pimcore\WebsiteSettingsBundle\SettingName;
 
 /**
  * Compares the stored website settings with their descriptions in the {@see SettingCatalog}.
+ *
+ * @internal
  */
 final readonly class WebsiteSettingAuditor
 {
-    /**
-     * @internal
-     */
     public function __construct(
         private SettingCatalog $catalog,
         private StoredSettings $storedSettings,

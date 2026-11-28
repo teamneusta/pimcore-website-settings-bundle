@@ -4,6 +4,8 @@ namespace Neusta\Pimcore\WebsiteSettingsBundle\Audit;
 
 /**
  * A problem of a stored website setting, found by the {@see WebsiteSettingAuditor}.
+ *
+ * @internal
  */
 final readonly class Finding
 {
