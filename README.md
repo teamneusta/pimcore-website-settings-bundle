@@ -2,11 +2,29 @@
 
 Typed, documented and audited website settings for Pimcore.
 
+- [A typed reader](#reading-website-settings) with one getter per Pimcore type, and [formats](#formats) for numbers,
+  lists, dates, enums, URLs, e-mail addresses and elements of a class, also [in templates](#in-templates)
+- [A writer](#writing-website-settings) that saves and deletes settings for exactly one site and language
+- [Descriptions](#describing-website-settings) of the settings on an enum of your project: type, format, default,
+  environments, deprecation and more
+- [Checks at runtime](#checks-and-events): getter verification, environment restriction, defaults, deprecations and
+  a read event
+- [An audit](#auditing-the-stored-settings) of the stored settings, also in CI, and their
+  [validation on save](#validation-on-save)
+- [A documentation page](#documentation-in-the-pimcore-backend) for editors in the Pimcore backend
+- [A panel](#symfony-profiler) in the Symfony profiler with the settings read and written
+- [Migrations](#migrations) that add website settings
+- [A PHPStan extension](#static-analysis-with-phpstan) that checks the reads while analysing
+- [Helpers for tests](#testing) of your project
+
 ## Requirements
 
 - PHP 8.3, 8.4 or 8.5
 - Pimcore 11.5, 12.3 or 2026, with Symfony 6.4 or 7.4
 - The backend documentation needs the Admin UI Classic (Pimcore 11 and 12)
+- Optional: the Symfony WebProfilerBundle for the profiler panel, PHPStan 2 for the static analysis and
+  [teamneusta/pimcore-testing-framework](https://github.com/teamneusta/pimcore-testing-framework) 0.15.2 or later
+  for `#[Test\WithWebsiteSetting]`
 
 ## Installation
 
@@ -23,6 +41,10 @@ Typed, documented and audited website settings for Pimcore.
     ```php
     Neusta\Pimcore\WebsiteSettingsBundle\NeustaPimcoreWebsiteSettingsBundle::class => ['all' => true],
     ```
+
+The bundle works without configuration. Its checks, the audit and the documentation need the
+[descriptions of your settings](#describing-website-settings); all options are listed in
+[Configuration](#configuration).
 
 ## Reading website settings
 
@@ -672,6 +694,30 @@ public static function productFolder(): ?DataObject\Folder
 {
     return DataObject\Folder::getByPath('/products');
 }
+```
+
+## Configuration
+
+All options with their defaults; each is explained in its section. `bin/console config:dump-reference
+neusta_pimcore_website_settings` shows them as well.
+
+```yaml
+# config/packages/neusta_pimcore_website_settings.yaml
+neusta_pimcore_website_settings:
+    # the enums describing your website settings, see "Describing website settings"
+    enums: []
+    # the kernel environments the settings may be restricted to; validated if given
+    environments: []
+    # throws if a described setting is read with a getter or format that does not fit it
+    verify_getters: '%kernel.debug%'
+    # ignores a described setting outside of its environments
+    restrict_environments: true
+    # dispatches a WebsiteSettingReadEvent with every value read
+    events: true
+    # rejects saving a described setting with an error of the audit, see "Validation on save"
+    validate_on_save: true
+    # Pimcore's Twig function pimcore_website_config(): allow, deprecate or remove, see "In templates"
+    pimcore_website_config: allow
 ```
 
 ## Contribution
